@@ -1,0 +1,15 @@
+const puppeteer=require('puppeteer-core');
+(async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ const pg=await b.newPage();await pg.setViewport({width:412,height:915,isMobile:true,hasTouch:true,deviceScaleFactor:1.75});
+ pg.on('pageerror',e=>console.log('PAGEERROR '+e.message));
+ await pg.goto('http://localhost:8765/index.html');await pg.waitForFunction(()=>!document.querySelector('#play').disabled,{timeout:120000});
+ await pg.tap('#play');await new Promise(r=>setTimeout(r,500));
+ console.log(await pg.evaluate(()=>{const C=window.__clover,P=C.P,G=C.GATES;C.hold(true);const out=[];
+  const go=(z,y,n)=>{P.x=0;P.z=z;P.y=y;P.vx=P.vy=P.vz=0;C.step(n)};
+  go(G[0]+3,0,30);go(G[0]-.6,0,1);out.push(JSON.stringify(C.st()));C.step(150);out.push(JSON.stringify(C.st()));
+  go(G[1]+3,0,60);out.push(JSON.stringify(C.st()));go(G[1]-.6,0,1);out.push(JSON.stringify(C.st())+' mt '+C.info().mt);
+  C.step(30);const F=C.dbg.FOX;out.push('mt '+C.info().mt+' P.y '+P.y);out.push('vox vis '+F[1].root.visible+' clip '+JSON.stringify(F[1].mat.clippingPlanes[0])+' tri vis '+F[2].root.visible+' '+JSON.stringify(F[2].body.material[0].clippingPlanes[0])+' mats '+F[2].body.material.length+' tri parent '+(F[2].root.parent&&F[2].root.parent.type)+' vox parent '+F[1].root.parent.type);
+  return out.join('\n')}));
+ const shot=async(n,fn)=>{await pg.evaluate(fn);await pg.evaluate(()=>{const D=window.__clover.dbg,P=window.__clover.P;D.camera.position.set(P.x+1.2,P.y+1,P.z+2);D.camera.lookAt(P.x,P.y+.6,P.z);D.render()});await new Promise(r=>setTimeout(r,500));await pg.screenshot({path:'pipwork/shots/dbg_'+n+'.png'})};
+ await shot('both',()=>{});await shot('novox',()=>{window.__clover.dbg.FOX[1].root.visible=false});
+ await b.close()})();

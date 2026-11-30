@@ -1,0 +1,49 @@
+zone 1: 6 legs, coins 10, zone 2, at 0,0,-63.13
+zone 2: 82 legs, coins 38, zone 3, at 0,0,-163.56
+zone 3: 102 legs, coins 97, zone 4, at 0,7.56,-273.11
+zone 4: 7 legs, coins 103, zone 4, at 3.84,16.09,-307.62
+  PROBLEMS: {"to":[4.5,-308.5],"at":[3.84,16.09,-307.62],"n":331,"splash":0}
+{"endShown":true,"hud":"103 / 103","stats":"103 of 103 coins · 0:15","pip":"Pip went from 2 triangles as a flat picture to 644 as a PS1 model, 13,168 cel-shaded and 25,636 in real 3D.","table":"Zone\tTriangles | Billboard Meadow | Flat pictures that turn to face you\t264 | PS1 Creek | Snapped corners, bending textures, painted light\t10,985 | Cel-Shaded Pillars | 3 shades per color, inside-out outlines\t162,992 | Real 3D Hilltop | Real light, shadows and reflections\t168,558"}
+coins 103 / 103 missed []
+every bubble shown, in order:
+ - Zone 1, Billboard Meadow. Everything here except the ground is a flat picture. Keep an eye on the trees.
+     12 OK
+      1 no
+IDENTICAL  zone 4 solids (shifted 46.5) (15 / 15)
+IDENTICAL  zone 4 ground heights at 6 spots (6 / 6)
+IDENTICAL  zone 4 coins (shifted) (6 / 6)
+IDENTICAL  zone 4 tips (shifted) (2 / 2)
+IDENTICAL  old zone 3 coins kept (pillars, mushrooms, terrace; shifted) (16 / 16)
+IDENTICAL  old zone 3 tips kept (shifted) (3 / 3)
+IDENTICAL  zone 1 coins (10 / 10)
+IDENTICAL  zone 1 solids (28 / 28)
+IDENTICAL  zone 1 + 2 enemies (7 / 7)
+IDENTICAL  zone 2 coins (28 / 28)
+IDENTICAL  zone 2 solids (84 / 84)
+IDENTICAL  zone 1 + 2 tips (11 / 11)
+IDENTICAL  zone 2 hide spots (first 12) (12 / 12)
+zone triangles  old [ 264, 10975, 55453, 168558 ]  new [ 264, 10985, 162992, 168558 ]  | Pip models old [ null, 644, 16056, 25636 ] new [ null, 644, 13168, 25636 ]
+totals: coins 60 -> 103 (zone 3: 59)  Thornbugs 8 -> 11 (zone 3: 4)  hide spots 12 -> 24
+index.html z3 arrival             tris   83960 -  133654  calls 120 - 236  zone 3
+index.html z3 sea of grass        tris  100697 -  145751  calls 127 - 242  zone 3
+index.html z3 east beach          tris   84748 -  133331  calls 117 - 236  zone 3
+index.html z3 lighthouse gallery  tris   80042 -  126581  calls 123 - 226  zone 3
+index.html z3 jetty               tris   88792 -  128025  calls 129 - 252  zone 3
+index.html z3 hut                 tris   94974 -  155411  calls 129 - 274  zone 3
+index.html z3 pillars             tris   95280 -  155827  calls 138 - 263  zone 3
+index.html z3 north beach         tris   97696 -  155367  calls 130 - 258  zone 3
+index.html z3 tall stack          tris  100391 -  156906  calls 123 - 259  zone 3
+index.html z3 terrace             tris  144037 -  164527  calls 131 - 295  zone 3
+index.html z3 overlook            tris   95407 -  155883  calls 119 - 258  zone 3
+index.html z3 west grove          tris   51131 -  158861  calls 99 - 290  zone 3
+index.html z3 at gate 4           tris  253295 -  320027  calls 119 - 328  zone 3
+index.html over 104 views: triangles min 51131 avg 128108 max 320027 | draw calls min 99 avg 162 max 328 | console: clean
+index.html z4 gate                tris  296064 -  347361  calls 147 - 315  zone 4
+index.html z4 path                tris  269090 -  314329  calls 121 - 321  zone 4
+index.html z4 pond                tris  269722 -  314483  calls 127 - 332  zone 4
+index.html z4 star                tris  271020 -  314479  calls 125 - 334  zone 4
+index.html z1 start               tris    1234 -    5297  calls 7 - 199  zone 1
+index.html z1 gate                tris    1276 -    5057  calls 26 - 106  zone 1
+index.html z2 meadow              tris    3522 -   10143  calls 59 - 158  zone 2
+index.html z2 north               tris    4285 -    5877  calls 72 - 213  zone 2
+index.html over 64 views: triangles min 1234 avg 152100 max 347361 | draw calls min 7 avg 119 max 334 | console: clean

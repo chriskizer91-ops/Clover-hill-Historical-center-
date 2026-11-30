@@ -1,0 +1,14 @@
+const puppeteer=require('puppeteer-core');
+(async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage();await pg.setViewport({width:412,height:915,isMobile:true,hasTouch:true,deviceScaleFactor:1.75});
+const errs=[];pg.on('pageerror',e=>errs.push('PAGEERR '+e.message));pg.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
+await pg.goto('http://localhost:8765/index.html');await new Promise(r=>setTimeout(r,9000));
+await pg.tap('#play');await new Promise(r=>setTimeout(r,2000));
+const tp=(x,y,z)=>pg.evaluate((x,y,z)=>{const P=window.__clover.P;P.x=x;P.y=y;P.z=z;P.vx=P.vz=P.vy=0},x,y,z);
+const S=ms=>new Promise(r=>setTimeout(r,ms));
+await tp(0,0,-63);await S(18000);
+await tp(0,0,-168);await S(6000);await pg.screenshot({path:'c3a.png'});
+console.log(JSON.stringify(await pg.evaluate(()=>{const i=window.__clover.info();return {zone:i.zone,tris:i.tris,mt:i.mt,P:[window.__clover.P.x,window.__clover.P.y,window.__clover.P.z]}})));
+await S(20000);await pg.screenshot({path:'c3b.png'});
+console.log(JSON.stringify(await pg.evaluate(()=>{const i=window.__clover.info();return {zone:i.zone,tris:i.tris,mt:i.mt,P:[window.__clover.P.x,window.__clover.P.y,window.__clover.P.z]}})));
+console.log(errs.join('\n')||'no errors');await b.close()})();
