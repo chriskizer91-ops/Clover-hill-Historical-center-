@@ -1,0 +1,4 @@
+const puppeteer=require('puppeteer-core');
+(async()=>{const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+ for(const f of['v7.html','index.html','v7.html','index.html']){const pg=await b.newPage();await pg.setViewport({width:412,height:915,isMobile:true,hasTouch:true,deviceScaleFactor:1.75});await pg.setCacheEnabled(false);const t=Date.now();await pg.goto('http://localhost:8765/'+f);await pg.waitForFunction(()=>!document.querySelector('#play').disabled,{timeout:300000});
+  console.log(f,'ready after',Date.now()-t,'ms',f==='index.html'?await pg.evaluate(()=>'(zone 4 build '+window.__clover.dbg.Z4.buildMs+' ms)'):'');await pg.close()}await b.close()})();

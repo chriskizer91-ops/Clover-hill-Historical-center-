@@ -7,9 +7,9 @@ Clover Hill is a small 3D platformer that talks about itself. You play Pip, a fo
 | 1 · Billboard Meadow | Doom, Mario 64 (1993–1996) | Flat pictures that turn to face you, flipbook coins, a windmill made of 5 pictures | His flat picture (2 triangles) |
 | 2 · PS1 Creek | PlayStation 1 (1995–2000) | A big valley in the style of Spyro and Final Fantasy IX: no fog wall, a painted backdrop, light painted into the corners of the models, wobbly snapped polygons and dithered colour | A voxel (block) Pip built from his 20 pictures (7,282 blocks) |
 | 3 · Cel-Shaded Seaside | Wind Waker, Okami (2000–2006) | Cartoon sea with foam rings, ink outlines, wind trails, flowers that bloom in Pip's footsteps, grass that parts as he runs | A faceted triangle Pip with swappable drawn eyes (2,894 triangles) |
-| 4 · Real 3D Hilltop | Today | Real light, soft shadows, reflections, millions of grass blades (being pushed further now) | A sculpted, baked Pip with fur and a skeleton (92,993 triangles, sculpted at 1.7 million) |
+| 4 · Real 3D Hilltop | Today | A 150×150 hilltop with about 1.5 million triangles drawn per frame (22.8 million in the zone): 2.9 million grass blades, far trees that turn back into pictures, sun shafts, soft shadows, a mirror lake, and a windmill sculpted at 9.1 million triangles and baked | A sculpted, baked Pip with fur and a skeleton (92,993 triangles, sculpted at 1.7 million) |
 
-There are 103 coins, Thornbug enemies, and 24 marked hiding spots (zones 2 and 3) waiting for the things you'll go back to find.
+There are 167 coins, Thornbug enemies, and 36 marked hiding spots (zones 2, 3 and 4) waiting for the things you'll go back to find.
 
 All the pictures are Christopher's, made in his own image-generation sessions. All the code was written by Claude.
 
