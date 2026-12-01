@@ -13,6 +13,10 @@ There are 167 coins, Thornbug enemies, and 36 marked hiding spots (zones 2, 3 an
 
 All the pictures are Christopher's, made in his own image-generation sessions. All the code was written by Claude.
 
+## Sound and music
+
+Every action has its own sound for each era (chiptune, crunchy PS1, bouncy GameCube, realistic modern), with quiet footsteps that change with the ground, a background loop per zone and sounds from waterfalls, torches and the windmill. Nature sounds are adapted from What the Water Brings. The music is Unhurried Exploration from What the Water Brings, with a small music-note button (six levels and Off, starting at the softest). Sound files are in `game/assets/sfx/`; the code that made and placed them is in `tools/sound/`.
+
 ## What's in this repo
 
 | Folder | What it holds |

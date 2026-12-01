@@ -1,0 +1,19 @@
+# Clover Hill sound work - progress notes
+- Backed up index.html -> index.v10.html (identical to v9).
+- Copied 70 mp3 + 10 ogg from sounds/ and the full music track into assets/sfx/ (81 files, 6.8 MB on disk; the game fetches ogg OR mp3 per loop, ~4.9 MB actually downloaded).
+- Findings: music is 133.2 s, -20.4 LUFS, ends on a ringing chord (onset 127.25 s, beat 0.667 s). Loop plan: next pass starts 129.92 s (one bar after the last chord), tail rings under it.
+- Chrome decodes both ogg and mp3 loops to exact lengths (gapless). DynamicsCompressor adds auto makeup gain; compensate after it.
+- Plan: build script final_sfx/build_sfx.py patches index.v10.html -> index.html (string replacements, each asserted unique). Module in final_sfx/sfx_module.js.
+- Built index.html via final_sfx/build_sfx.py (module final_sfx/sfx_module.js). Syntax ok. t1: no AudioContext before Play, 'running' after tap, 71/71 files 200, 4.67 MB fetched, console clean (only favicon 404 + Google Fonts offline, both pre-existing / sandbox).
+- Limiter makeup measured +1.58 dB -> post gain .834; quiet tone passes at 0.000 dB change; +5 dBFS input comes out at -2.2 dBFS.
+- t3 surfaces OK (all zones), t4 every event -> right zone file OK, t5: gate-1 crossfade 2.5 s equal-power, gate_1 at morph .26 s; spots gain by distance OK; thornbug chitter near only; foghorn every ~31 s; music levels .0698/.0999/.1429/.2045/.2927/.4188/off, persisted across reload, M key, hidden->suspended->running.
+- Fixed: spot idle stop now time-based (2 s); pan uses camera.quaternion (matrixWorld lagged a frame).
+- 20:16 resumed after restart: rebuilt index.html, server restarted, test copy refreshed. Coin limiter changed: a fast coin (<0.3 s after the last) cuts the previous ring (40 ms fade) and plays at 0.8; otherwise max 2 rings.
+- LOUDNESS (t6 offline render through the game's own graph + mix.py, K-weighted, loudest 200 ms): footsteps -31.3 (z1) / -34.3 / -34.3 / -34.1 LUFS vs other effects -12 to -24; footsteps 9.8-11.6 dB under the quietest other effect (landing) in every zone, 4-5 dB under the tip bloop (-29.1). Beds -28 integrated. Music L1..L6 integrated -43.4/-40.3/-37.1/-34.0/-30.9/-27.8 (3.11 dB steps, L1 = -15.56 dB = 0.167 of L6; L6 on par with the -28 beds). Busy hilltop scene peaks -6.3 dBFS, limiter changes loudness by -0.08 dB. 10 coins in 0.6 s peak -7.5 dBFS = same as one coin (-7.4). Music seam: no gap, largest sample step at the seam 0.0009 (vs 0.0113 normal), tail rings 6.6 dB under the new start.
+- 20:21 step 3: final_sfx/t/play6.js = bugwork/play5.js + audio wait + audio-log summary; running.
+- 20:26 PLAYTHROUGH play6.js PASSED: 167/167 coins, all 4 stomps, 3 gates (gate sounds at morph .26/.43/.63 s), star + end card, console clean; audio log: coins z1 10/z2 28/z3 59/z4 70, 3 ambience crossfades, star_collect then level_clear, 6 foghorns, no missing sounds, no audio errors. Log: final_sfx/t/play6.log, play6_audiolog.json
+- 20:31 t7: zone 3 wading steps -> z3_step_wade OK. Found: music's 2nd pass was only queued from the game's frame tick; added a 1 s timer that also queues it. Re-test: pass 2 starts at 130.461 s = 0.541 + 129.92 exactly. Re-running playthrough + t5 on the final build.
+- 20:33 playthrough re-run on final build: PASSED again (167/167, 4 stomps, 3 gates, end card, console clean).
+- 20:38 t8 pan check: waterfall pan sign matches its side of the screen at all 4 camera directions (screen x -1.8/0.49/3.92/-3.06 -> pan -0.35/+0.12/+0.42/-0.18). t5 re-run on final build OK; new HUD screenshots.
+- 20:40 FINAL: dots resized to fit inside the round button (3 px); HUD screenshots retaken (hud_level1/flash_level2/level6/off.png, strip hud_button_states.png). Button 44x44 at x=304, 8 px left of ? (x=356). t1 on the final build: 71/71 files 200, 4.67 MB fetched only after the pictures load, console clean apart from the pre-existing favicon 404 and offline Google Fonts.
+- DONE. Not published.
