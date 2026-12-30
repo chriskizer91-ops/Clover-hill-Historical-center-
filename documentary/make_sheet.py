@@ -8,7 +8,7 @@ CSSOF={'Opening':'sky','Billboard Meadow':'leaf','Gate one':'gate','PS1 Creek':'
 def mmss(t): return f"{int(t//60)}:{int(t%60):02d}"
 ASK=f"""Please record the narration in the attached file, clover-hill-recording-sheet.html. It has {n} short lines.
 
-Use ElevenLabs with this exact voice ID: {V['id']}. Do not use any other voice. If you cannot use that voice, stop and tell me why.
+Use ElevenLabs with this exact voice: {V['name']}, voice ID {V['id']}. Do not use any other voice. If you cannot use that voice, stop and tell me why.
 
 Follow the instructions inside the file. When you are done, give me one HTML file to download, called clover-hill-voices.html, with all {n} recordings stored inside it and labelled {L[0]['id']} to {L[-1]['id']}. In your reply, tell me which voice and settings were really used, and anything you could not check."""
 rows=[]; part=None
@@ -83,7 +83,7 @@ a{{color:#0b4f8a}}
 <div class="card" id="for-the-assistant">
 <h2>Instructions for the assistant making the recordings</h2>
 <p>This part is for you, the assistant. The card above is for the person.</p>
-<p><b>Voice.</b> ElevenLabs, voice ID <b>{V['id']}</b> ({V['link']}). Use it for every line and no other. If the voice only has to be added to the person's own voices first, tell them how and wait. If it can't be used at all, stop and say so. Never switch to another voice, to a built-in voice, or to silent placeholder files.</p>
+<p><b>Voice.</b> ElevenLabs, the voice called {V['name']}, voice ID <b>{V['id']}</b> ({V['link']}). Other voices share that name, so go by the ID. Use it for every line and no other. If the voice only has to be added to the person's own voices first, tell them how and wait. If it can't be used at all, stop and say so. Never switch to another voice, to a built-in voice, or to silent placeholder files.</p>
 <p><b>Settings.</b> The same for every line, so that they match: model Eleven Multilingual v2, stability 50%, similarity 75%, style 0%, speaker boost on, speed 0.95. If a setting is not offered, leave it at its default.</p>
 <ul>
 <li>Make <b>{n} separate recordings</b>, one for each line below. Do not join them.</li>

@@ -4,7 +4,9 @@
 
 ## Where it stands
 
-The script, the shots and the film tools are finished. **Only the voice is missing**: ElevenLabs voice `WdZjiN0nNcik2LBjOHiv`, Christopher's choice. Never use another one.
+The script, the shots and the film tools are finished. **Only the voice is missing**: ElevenLabs voice "David", `WdZjiN0nNcik2LBjOHiv`, Christopher's choice (an AI voice in the style of a classic nature narrator: never present it as a real person). Never use another one.
+
+If the environment has an ElevenLabs key saved for `api.elevenlabs.io` (header `xi-api-key`), record the lines directly and go to step 3 with the files. On 30 December 2026 the address was allowed but there was no key.
 
 1. `clover-hill-recording-sheet.html` goes to ChatGPT (or whoever makes the recordings).
 2. `clover-hill-voices.html` comes back, with 18 recordings, ch-01 to ch-18.
