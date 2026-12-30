@@ -4,18 +4,21 @@
 
 ## Where it stands
 
-The script, the shots and the film tools are finished. **Only the voice is missing**: ElevenLabs voice "David", `WdZjiN0nNcik2LBjOHiv`, Christopher's choice (an AI voice in the style of a classic nature narrator: never present it as a real person). Never use another one.
+Finished, with the voice. Christopher connected his ElevenLabs account to Claude, and the narration was recorded there on 30 December 2026 with the voice he chose: "David. Wise & Knowledgeable natural history", `WdZjiN0nNcik2LBjOHiv`, model `eleven_v4`. It is an AI voice in the style of a classic nature narrator: the end card says so, and it is never to be presented as a real person. Never use another voice unless he asks.
 
-If the environment has an ElevenLabs key saved for `api.elevenlabs.io` (header `xi-api-key`), record the lines directly and go to step 3 with the files. On 30 December 2026 the address was allowed but there was no key.
+The whole narration was spoken in one go, so the tone stays the same, then cut into its 18 lines at the pauses. Two takes were made; take 1 is in the film. An independent transcript of both matches the script word for word. The recordings are in his ElevenLabs account, not in this repo.
 
-1. `clover-hill-recording-sheet.html` goes to ChatGPT (or whoever makes the recordings).
-2. `clover-hill-voices.html` comes back, with 18 recordings, ch-01 to ch-18.
-3. `python3 take_in.py clover-hill-voices.html` checks them and puts them in `voice/`. It says what is missing, silent, doubled or suspiciously short.
-4. `python3 timing.py` shows the new times. Every shot stretches to fit what is said over it.
-5. `cd film && node render.js ../out/film --size 1920x1080` draws it. The hilltop takes a few seconds a picture without a graphics card, so an hour or more in all. A stopped run carries on, and only changed shots are drawn again.
-6. `python3 cut.py out/film film.mp4` adds the notes, the sound and the voice. `--words` also writes the narration at the bottom.
+## To make the film again
 
-Then check the film for flashing with `python3 studio.py check film.mp4` in the Digital-studio repo.
+1. Get the recordings: as files named `ch-01` to `ch-18`, or as one HTML file made with `clover-hill-recording-sheet.html` (for ChatGPT or anybody else).
+2. `python3 take_in.py <folder or file>` checks them and puts them in `voice/`. It says what is missing, silent, doubled or suspiciously short.
+3. `python3 timing.py` shows the times. Every shot stretches to fit what is said over it. The shares in `script.json` put the cuts on the right words for take 1; look at them again for a new recording.
+4. `cd film && node render.js ../out/film --size 1920x1080` draws it. The hilltop takes a few seconds a picture without a graphics card, so about an hour. A stopped run carries on, and only changed shots are drawn again.
+5. `python3 film/scan.py out/film` looks for blank pictures.
+6. `python3 cut.py out/film film.mp4` adds the notes, the sound and the voice, and prints how far the voice stands above the rest (11 dB or more is clear). `--words` also writes the narration at the bottom.
+7. `python3 studio.py check film.mp4` in the Digital-studio repo measures flashing.
+
+If one line changes, record only that line again, with the same voice and model.
 
 ## What is what
 
@@ -27,8 +30,6 @@ Then check the film for flashing with `python3 studio.py check film.mp4` in the 
 | `film/stills.js` | Look before you film: `node film/stills.js film/shots.js folder gate1,ink .1,.5,.9` |
 | `film/rig.js`, `film/stage.js` | Open the game with a film camera on it and move time one picture at a time |
 | `make_sheet.py`, `make_plan.py` | Write the recording sheet and the plan page again after a change |
-
-If you change a line, run `make_sheet.py` again and have that line recorded again.
 
 `voice/`, `out/` and finished films stay out of the repo.
 

@@ -70,9 +70,8 @@ figure{{margin:0;background:var(--paper);border:3px solid var(--ink);border-radi
 <section class="how"><div class="in"><h2>How each region is built</h2>
 <table><thead><tr><th>Region</th><th>How it is drawn</th><th>How it moves</th><th>Light</th></tr></thead><tbody>{rows}</tbody></table></div></section>
 {''.join(bands)}
-<section class="next"><div class="in"><h2>What is missing</h2>
-<p class="lead">Only the voice. Times here are a careful guess; the real recordings set the final ones, and every shot stretches to fit.</p>
-<ol><li>The 18 lines get recorded with your ElevenLabs voice.</li><li>The recordings drop into their places by their numbers, ch-01 to ch-18.</li><li>The film is drawn again at full size, 1080p.</li></ol></div></section>
+<section class="next"><div class="in"><h2>The voice</h2>
+<p class="lead">“David”, an ElevenLabs AI voice in the style of a classic nature narrator. All 18 lines were recorded in one go, so the tone stays the same, and every shot is as long as what he says over it.</p></div></section>
 </body>
 </html>
 '''

@@ -20,7 +20,7 @@ module.exports=[
  // billboard meadow
  {id:'paper',secs:8,note:["Billboard", "one flat painting, 2 triangles"],place:["Billboard Meadow", "flat pictures, the nineties"],pip:{at:[0,-13],face:180,hide:1},before:FROZEN,cam:[{t:0,eye:[0,2.4,-9],to:[0,3,-30]},{t:.36,eye:[1.6,2.6,-13],to:[0,3,-31]},{t:.62,eye:[10.6,3,-15.5],to:[1,3,-28]},{t:.82,eye:[13,3,-22],to:[-1.5,3,-27.5]},{t:1,eye:[13.5,3,-27.5],to:[-3,3,-27.5]}],fov:52},
  {id:'turn',secs:4.4,note:["Always facing you", "Super Mario 64 drew its trees this way, 1996"],pip:{at:[0,-13],face:180,hide:1},before:FROZEN,each:SWIVEL,cam:[{t:0,eye:[13.5,3,-27.5],to:[-3,3,-27.5]},{t:1,eye:[12,3.4,-36],to:[-3,2.8,-26]}],fov:52},
- {id:'mill1',secs:5,note:["Tower: 5 paintings, 8 sides", "Doom kept its monsters in 8 views, 1993"],pip:{at:[2.6,-39],face:0,hide:1},orbit:{c:[0,4.6,-47],deg:[-12,-172],r:11.5,h:.4,look:.4},fov:54},
+ {id:'mill1',secs:5,note:["Tower: 5 paintings, 8 sides", "Doom kept its monsters in 8 views, 1993"],pip:{at:[2.6,-39],face:0,hide:1},orbit:{c:[0,4.6,-47],deg:[-10,-166],r:11.5,h:.4,look:.4},fov:54},
  {id:'run1',secs:5.5,note:["Flipbook", "2 drawings, about 10 swaps a second"],pip:{at:[0,1.4],face:180,walk:[[0,-44]]},follow:{off:[3.3,.85,-.35],look:[0,.68,-.35]},fov:40,warm:20},
  {id:'gate1',secs:5.5,note:null,place:["PS1 Creek", "the PlayStation years"],pip:{at:[0,-64],face:0,style:0},each:MORPH(0,1),cam:[{t:0,eye:[1.5,1.4,-60.9],to:[0,.72,-64]},{t:.3,eye:[3.3,1.1,-62.7],to:[0,.7,-64]},{t:.45,eye:[3.5,.95,-64],to:[0,.68,-64]},{t:1,eye:[1.7,1.2,-61],to:[0,.72,-64]}],fov:40},
  // PS1 creek
