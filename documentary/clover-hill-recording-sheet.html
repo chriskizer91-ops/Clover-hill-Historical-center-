@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clover Hill recording sheet</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap');
+:root{color-scheme:light}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#8fd0ff;color:#2b2118;font:500 17px/1.5 'Baloo 2',system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:clamp(34px,8vw,50px);line-height:1.05;margin:0 0 8px;font-weight:800}h2{font-size:28px;line-height:1.15;margin:0 0 10px;font-weight:800}h3{font-size:22px;margin:0 0 12px;font-weight:800}
+.card,article{background:#fffaf0;border:3px solid #2b2118;border-radius:20px;box-shadow:0 5px 0 #2b2118;padding:18px 20px;margin:22px 0}
+section{border:3px solid #2b2118;border-radius:26px;padding:16px;margin:22px 0}section article{margin:0 0 16px;box-shadow:0 3px 0 #2b2118}section article:last-child{margin-bottom:4px}
+.sky{background:#cdeaff}.leaf{background:#a9dc7f}.creek{background:#d99a63}.sea{background:#4fb2ee}.hill{background:#7fc06a}.gate{background:#d9d5cb}
+ol,ul{padding-left:24px;margin:8px 0}li{margin:6px 0}p{margin:8px 0}p,li{overflow-wrap:anywhere}
+article header{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}article header b{background:#ffd23f;border:2px solid #2b2118;border-radius:10px;padding:0 9px;font-size:19px}article header span{font-weight:700;font-size:19px}article header small{font-size:14px}
+blockquote{margin:12px 0;font-size:22px;line-height:1.35;font-weight:700}.how{font-size:16px}.file{font-size:16px;font-weight:700}
+pre{background:#2b2118;color:#fffaf0;border-radius:14px;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;margin:12px 0}
+button{font:700 18px 'Baloo 2',sans-serif;min-height:48px;padding:6px 22px;border-radius:14px;border:3px solid #2b2118;background:#4caf50;color:#fff;box-shadow:0 4px 0 #2b2118;cursor:pointer}button:focus-visible{outline:3px solid #0b5d63;outline-offset:3px}
+a{color:#0b4f8a}
+</style>
+</head>
+<body>
+<main>
+<h1>Clover Hill recording sheet</h1>
+<p>The narration for a two-minute film: 18 lines, one voice.</p>
+
+<div class="card" id="for-christopher">
+<h2>What you do</h2>
+<ol>
+<li>In ChatGPT, connect the ElevenLabs app and sign in.</li>
+<li>Attach this file and paste the message below.</li>
+<li>Bring the file it gives you, <b>clover-hill-voices.html</b>, back to Claude.</li>
+</ol>
+<pre id="ask">Please record the narration in the attached file, clover-hill-recording-sheet.html. It has 18 short lines.
+
+Use ElevenLabs with this exact voice ID: WdZjiN0nNcik2LBjOHiv. Do not use any other voice. If you cannot use that voice, stop and tell me why.
+
+Follow the instructions inside the file. When you are done, give me one HTML file to download, called clover-hill-voices.html, with all 18 recordings stored inside it and labelled ch-01 to ch-18. In your reply, tell me which voice and settings were really used, and anything you could not check.</pre>
+<button id="copy" type="button">Copy the message</button>
+<p>If ChatGPT can't use this voice, don't accept a different one. Make the 18 lines yourself on the <a href="https://elevenlabs.io/voices/WdZjiN0nNcik2LBjOHiv">voice's own page</a>, save each under the name written beside it, and send Claude those files instead.</p>
+</div>
+
+<div class="card" id="for-the-assistant">
+<h2>Instructions for the assistant making the recordings</h2>
+<p>This part is for you, the assistant. The card above is for the person.</p>
+<p><b>Voice.</b> ElevenLabs, voice ID <b>WdZjiN0nNcik2LBjOHiv</b> (https://elevenlabs.io/voices/WdZjiN0nNcik2LBjOHiv). Use it for every line and no other. If the voice only has to be added to the person's own voices first, tell them how and wait. If it can't be used at all, stop and say so. Never switch to another voice, to a built-in voice, or to silent placeholder files.</p>
+<p><b>Settings.</b> The same for every line, so that they match: model Eleven Multilingual v2, stability 50%, similarity 75%, style 0%, speaker boost on, speed 0.95. If a setting is not offered, leave it at its default.</p>
+<ul>
+<li>Make <b>18 separate recordings</b>, one for each line below. Do not join them.</li>
+<li>Send only the words in the large text to the voice. The line number, the title and the mood are never sent and never spoken. If you make more than one take, use the mood to choose: a calm, warm nature documentary, never hurried, never like an advert.</li>
+<li>Three dots are a natural pause. Do not use pause tags and do not add silence: longer pauses are made later, in the film.</li>
+<li>The times in the film are for information. A line may be shorter or longer.</li>
+<li>Voice only: no music, no effects, no spoken introduction.</li>
+<li>MP3, 44100 Hz, 128 kbps, mono or stereo.</li>
+</ul>
+<p><b>What to give back.</b> One HTML file called <b>clover-hill-voices.html</b> that holds all 18 recordings inside itself. Separate MP3 files are not needed. Each recording goes in an audio element that carries its line number in <b>data-line</b>, with the complete MP3 as a base64 data address. Do not link to files on a server: such links stop working. The file will be 2 to 4 MB, so build it with code from the saved MP3s, never by typing out or shortening the audio. It must look like this:</p>
+<pre id="example">&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;Clover Hill voices&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+&lt;h1&gt;Clover Hill voices&lt;/h1&gt;
+&lt;p&gt;Voice: THE NAME AND ID THAT WERE REALLY USED&lt;/p&gt;
+
+&lt;figure&gt;
+  &lt;figcaption&gt;ch-01: Clover Hill. One small valley, where four ages of video games survive side by side.&lt;/figcaption&gt;
+  &lt;audio controls data-line=&quot;ch-01&quot; src=&quot;data:audio/mpeg;base64,PUT THE WHOLE MP3 HERE&quot;&gt;&lt;/audio&gt;
+&lt;/figure&gt;
+
+(the same block for every line, ch-02 to ch-18)
+
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+<p><b>Before you hand it over, check with code:</b> there are 18 audio elements, ch-01 to ch-18, each once; each one decodes and lasts more than a second; no two are the same; none of the example's placeholder words are left in the file.</p>
+<p><b>If only some lines worked,</b> give back the file with those and list the missing numbers. The rest can follow in a second file made the same way.</p>
+<p><b>In your reply,</b> name the voice and the settings that were really used, and say what you could not check, such as listening to the result.</p>
+</div>
+
+<h2>The lines</h2>
+<section class="sky"><h3>Opening</h3>
+<article id="ch-01" data-line="ch-01">
+<header><b>ch-01</b> <span>The valley</span> <small>in the film at 0:02, about 6 seconds</small></header>
+<blockquote class="text">Clover Hill. One small valley, where four ages of video games survive side by side.</blockquote>
+<p class="how">Mood, not spoken: Quiet wonder.</p>
+<p class="file">Name if saved on its own: ch-01.mp3</p>
+</article>
+<article id="ch-02" data-line="ch-02">
+<header><b>ch-02</b> <span>Meet Pip</span> <small>in the film at 0:09, about 5 seconds</small></header>
+<blockquote class="text">This is Pip. To cross the valley, his body must change three times.</blockquote>
+<p class="how">Mood, not spoken: Warm. Introducing a small animal you are fond of.</p>
+<p class="file">Name if saved on its own: ch-02.mp3</p>
+</article>
+</section>
+<section class="leaf"><h3>Billboard Meadow</h3>
+<article id="ch-03" data-line="ch-03">
+<header><b>ch-03</b> <span>Paper forest</span> <small>in the film at 0:15, about 8 seconds</small></header>
+<blockquote class="text">The nineteen nineties. A forest of tall pines... but hold them still, step aside, and they are thinner than paper.</blockquote>
+<p class="how">Mood, not spoken: Settle in, then a gentle surprise on “thinner than paper”.</p>
+<p class="file">Name if saved on its own: ch-03.mp3</p>
+</article>
+<article id="ch-04" data-line="ch-04">
+<header><b>ch-04</b> <span>Paintings that turn</span> <small>in the film at 0:24, about 8 seconds</small></header>
+<blockquote class="text">Every tree is one painting, forever turning to face you. The windmill tower is five paintings, swapped as you walk around.</blockquote>
+<p class="how">Mood, not spoken: Explaining, unhurried.</p>
+<p class="file">Name if saved on its own: ch-04.mp3</p>
+</article>
+<article id="ch-05" data-line="ch-05">
+<header><b>ch-05</b> <span>Two drawings</span> <small>in the film at 0:32, about 5 seconds</small></header>
+<blockquote class="text">Pip is paper too. His run is two drawings, taking turns.</blockquote>
+<p class="how">Mood, not spoken: Light, a small smile.</p>
+<p class="file">Name if saved on its own: ch-05.mp3</p>
+</article>
+</section>
+<section class="gate"><h3>Gate one</h3>
+<article id="ch-06" data-line="ch-06">
+<header><b>ch-06</b> <span>The paper fox grows</span> <small>in the film at 0:37, about 4 seconds</small></header>
+<blockquote class="text">At the first gate, the paper fox grows a body.</blockquote>
+<p class="how">Mood, not spoken: Hushed, as if watching something hatch.</p>
+<p class="file">Name if saved on its own: ch-06.mp3</p>
+</article>
+</section>
+<section class="creek"><h3>PS1 Creek</h3>
+<article id="ch-07" data-line="ch-07">
+<header><b>ch-07</b> <span>The trembling world</span> <small>in the film at 0:42, about 11 seconds</small></header>
+<blockquote class="text">Still the nineties, now on the PlayStation. The land is solid, folded from triangles. But their corners jump from pixel to pixel... so the world trembles.</blockquote>
+<p class="how">Mood, not spoken: A new landscape, broader. Slow down for “so the world trembles”.</p>
+<p class="file">Name if saved on its own: ch-07.mp3</p>
+</article>
+<article id="ch-08" data-line="ch-08">
+<header><b>ch-08</b> <span>Painted light</span> <small>in the film at 0:53, about 6 seconds</small></header>
+<blockquote class="text">These torches do not light the rock. Their glow is colour, painted on beforehand.</blockquote>
+<p class="how">Mood, not spoken: Low and close, inside a cave.</p>
+<p class="file">Name if saved on its own: ch-08.mp3</p>
+</article>
+<article id="ch-09" data-line="ch-09">
+<header><b>ch-09</b> <span>Seven thousand blocks</span> <small>in the film at 0:59, about 5 seconds</small></header>
+<blockquote class="text">Pip is seven thousand blocks now, still running as two poses, taking turns.</blockquote>
+<p class="how">Mood, not spoken: Admiring, a little amused.</p>
+<p class="file">Name if saved on its own: ch-09.mp3</p>
+</article>
+</section>
+<section class="gate"><h3>Gate two</h3>
+<article id="ch-10" data-line="ch-10">
+<header><b>ch-10</b> <span>Games begin to draw</span> <small>in the film at 1:04, about 5 seconds</small></header>
+<blockquote class="text">By the two thousands, some games stop chasing reality, and become cartoons.</blockquote>
+<p class="how">Mood, not spoken: A lift in the voice. Sunshine.</p>
+<p class="file">Name if saved on its own: ch-10.mp3</p>
+</article>
+</section>
+<section class="sea"><h3>Cel-Shaded Seaside</h3>
+<article id="ch-11" data-line="ch-11">
+<header><b>ch-11</b> <span>The ink fox</span> <small>in the film at 1:09, about 7 seconds</small></header>
+<blockquote class="text">Sunlight comes in only three shades. Pip&#x27;s ink outline is a second fox: larger, black, turned inside out.</blockquote>
+<p class="how">Mood, not spoken: Sharing a secret. Let “turned inside out” land.</p>
+<p class="file">Name if saved on its own: ch-11.mp3</p>
+</article>
+<article id="ch-12" data-line="ch-12">
+<header><b>ch-12</b> <span>The flat sea</span> <small>in the film at 1:17, about 6 seconds</small></header>
+<blockquote class="text">The sea is flat. A hidden map of the shore tells it where to foam.</blockquote>
+<p class="how">Mood, not spoken: Calm, like the tide.</p>
+<p class="file">Name if saved on its own: ch-12.mp3</p>
+</article>
+<article id="ch-13" data-line="ch-13">
+<header><b>ch-13</b> <span>Bones and flowers</span> <small>in the film at 1:23, about 5 seconds</small></header>
+<blockquote class="text">Pip has bones now. His body bends as he runs, and flowers follow.</blockquote>
+<p class="how">Mood, not spoken: Tender. Let “flowers follow” breathe.</p>
+<p class="file">Name if saved on its own: ch-13.mp3</p>
+</article>
+</section>
+<section class="gate"><h3>Gate three</h3>
+<article id="ch-14" data-line="ch-14">
+<header><b>ch-14</b> <span>Today</span> <small>in the film at 1:30, about 6 seconds</small></header>
+<blockquote class="text">Today... nearly three million blades of grass, all leaning in one wind.</blockquote>
+<p class="how">Mood, not spoken: Awe.</p>
+<p class="file">Name if saved on its own: ch-14.mp3</p>
+</article>
+</section>
+<section class="hill"><h3>Real 3D Hilltop</h3>
+<article id="ch-15" data-line="ch-15">
+<header><b>ch-15</b> <span>Eight million triangles</span> <small>in the film at 1:36, about 8 seconds</small></header>
+<blockquote class="text">This windmill was sculpted from almost eight million triangles. Its detail became a picture, wrapped around a far simpler shape.</blockquote>
+<p class="how">Mood, not spoken: Steady, impressed by the craft.</p>
+<p class="file">Name if saved on its own: ch-15.mp3</p>
+</article>
+<article id="ch-16" data-line="ch-16">
+<header><b>ch-16</b> <span>Fur and shadow</span> <small>in the film at 1:44, about 4 seconds</small></header>
+<blockquote class="text">Pip has fur at last, and the sun itself casts his shadow.</blockquote>
+<p class="how">Mood, not spoken: Fond. He has come a long way.</p>
+<p class="file">Name if saved on its own: ch-16.mp3</p>
+</article>
+<article id="ch-17" data-line="ch-17">
+<header><b>ch-17</b> <span>The far woods</span> <small>in the film at 1:49, about 6 seconds</small></header>
+<blockquote class="text">But look to the far woods. Those trees are flat pictures... still turning to face you.</blockquote>
+<p class="how">Mood, not spoken: Lean in. This is the twist.</p>
+<p class="file">Name if saved on its own: ch-17.mp3</p>
+</article>
+</section>
+<section class="sky"><h3>Closing</h3>
+<article id="ch-18" data-line="ch-18">
+<header><b>ch-18</b> <span>Nothing goes extinct</span> <small>in the film at 1:56, about 7 seconds</small></header>
+<blockquote class="text">Nothing here has gone extinct. The oldest trick lives on, at the edge of the newest world.</blockquote>
+<p class="how">Mood, not spoken: Slow, full of affection. Let the last word fall away.</p>
+<p class="file">Name if saved on its own: ch-18.mp3</p>
+</article>
+</section>
+</main>
+<script type="application/json" id="recording-list">
+{
+ "voice_id": "WdZjiN0nNcik2LBjOHiv",
+ "return_file": "clover-hill-voices.html",
+ "audio": "mp3, 44100 Hz, 128 kbps, mono or stereo",
+ "lines": [
+  {
+   "line": "ch-01",
+   "save_as": "ch-01.mp3",
+   "text": "Clover Hill. One small valley, where four ages of video games survive side by side."
+  },
+  {
+   "line": "ch-02",
+   "save_as": "ch-02.mp3",
+   "text": "This is Pip. To cross the valley, his body must change three times."
+  },
+  {
+   "line": "ch-03",
+   "save_as": "ch-03.mp3",
+   "text": "The nineteen nineties. A forest of tall pines... but hold them still, step aside, and they are thinner than paper."
+  },
+  {
+   "line": "ch-04",
+   "save_as": "ch-04.mp3",
+   "text": "Every tree is one painting, forever turning to face you. The windmill tower is five paintings, swapped as you walk around."
+  },
+  {
+   "line": "ch-05",
+   "save_as": "ch-05.mp3",
+   "text": "Pip is paper too. His run is two drawings, taking turns."
+  },
+  {
+   "line": "ch-06",
+   "save_as": "ch-06.mp3",
+   "text": "At the first gate, the paper fox grows a body."
+  },
+  {
+   "line": "ch-07",
+   "save_as": "ch-07.mp3",
+   "text": "Still the nineties, now on the PlayStation. The land is solid, folded from triangles. But their corners jump from pixel to pixel... so the world trembles."
+  },
+  {
+   "line": "ch-08",
+   "save_as": "ch-08.mp3",
+   "text": "These torches do not light the rock. Their glow is colour, painted on beforehand."
+  },
+  {
+   "line": "ch-09",
+   "save_as": "ch-09.mp3",
+   "text": "Pip is seven thousand blocks now, still running as two poses, taking turns."
+  },
+  {
+   "line": "ch-10",
+   "save_as": "ch-10.mp3",
+   "text": "By the two thousands, some games stop chasing reality, and become cartoons."
+  },
+  {
+   "line": "ch-11",
+   "save_as": "ch-11.mp3",
+   "text": "Sunlight comes in only three shades. Pip's ink outline is a second fox: larger, black, turned inside out."
+  },
+  {
+   "line": "ch-12",
+   "save_as": "ch-12.mp3",
+   "text": "The sea is flat. A hidden map of the shore tells it where to foam."
+  },
+  {
+   "line": "ch-13",
+   "save_as": "ch-13.mp3",
+   "text": "Pip has bones now. His body bends as he runs, and flowers follow."
+  },
+  {
+   "line": "ch-14",
+   "save_as": "ch-14.mp3",
+   "text": "Today... nearly three million blades of grass, all leaning in one wind."
+  },
+  {
+   "line": "ch-15",
+   "save_as": "ch-15.mp3",
+   "text": "This windmill was sculpted from almost eight million triangles. Its detail became a picture, wrapped around a far simpler shape."
+  },
+  {
+   "line": "ch-16",
+   "save_as": "ch-16.mp3",
+   "text": "Pip has fur at last, and the sun itself casts his shadow."
+  },
+  {
+   "line": "ch-17",
+   "save_as": "ch-17.mp3",
+   "text": "But look to the far woods. Those trees are flat pictures... still turning to face you."
+  },
+  {
+   "line": "ch-18",
+   "save_as": "ch-18.mp3",
+   "text": "Nothing here has gone extinct. The oldest trick lives on, at the edge of the newest world."
+  }
+ ]
+}
+</script>
+<script>
+{
+const b=document.getElementById('copy'),t=document.getElementById('ask');
+b.addEventListener('click',async()=>{
+  let ok=false;
+  try{await navigator.clipboard.writeText(t.textContent);ok=true}catch(x){const r=document.createRange(),s=getSelection();r.selectNodeContents(t);s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch(y){}}
+  b.textContent=ok?'Copied':'Hold your finger on the text to copy it';
+});
+}
+</script>
+</body>
+</html>

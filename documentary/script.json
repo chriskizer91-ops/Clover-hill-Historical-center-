@@ -1,0 +1,175 @@
+{
+ "title": "Clover Hill: a natural history of game worlds",
+ "voice": {
+  "name": "",
+  "id": "WdZjiN0nNcik2LBjOHiv",
+  "link": "https://elevenlabs.io/voices/WdZjiN0nNcik2LBjOHiv"
+ },
+ "end_hold": 4.5,
+ "lines": [
+  {
+   "id": "ch-01",
+   "part": "Opening",
+   "title": "The valley",
+   "before": 2.6,
+   "text": "Clover Hill. One small valley, where four ages of video games survive side by side.",
+   "hold": 0.3,
+   "say": "Quiet wonder.",
+   "shots": [["open", 1]]
+  },
+  {
+   "id": "ch-02",
+   "part": "Opening",
+   "title": "Meet Pip",
+   "before": 0.7,
+   "text": "This is Pip. To cross the valley, his body must change three times.",
+   "say": "Warm. Introducing a small animal you are fond of.",
+   "shots": [["pip1", 0.46], ["pip2", 0.18], ["pip3", 0.18], ["pip4", 0.18]]
+  },
+  {
+   "id": "ch-03",
+   "part": "Billboard Meadow",
+   "title": "Paper forest",
+   "before": 0.8,
+   "text": "The nineteen nineties. A forest of tall pines... but hold them still, step aside, and they are thinner than paper.",
+   "say": "Settle in, then a gentle surprise on “thinner than paper”.",
+   "shots": [["paper", 1]]
+  },
+  {
+   "id": "ch-04",
+   "part": "Billboard Meadow",
+   "title": "Paintings that turn",
+   "before": 0.5,
+   "text": "Every tree is one painting, forever turning to face you. The windmill tower is five paintings, swapped as you walk around.",
+   "say": "Explaining, unhurried.",
+   "shots": [["turn", 0.44], ["mill1", 0.56]]
+  },
+  {
+   "id": "ch-05",
+   "part": "Billboard Meadow",
+   "title": "Two drawings",
+   "before": 0.4,
+   "text": "Pip is paper too. His run is two drawings, taking turns.",
+   "say": "Light, a small smile.",
+   "shots": [["run1", 1]]
+  },
+  {
+   "id": "ch-06",
+   "part": "Gate one",
+   "title": "The paper fox grows",
+   "before": 0.5,
+   "text": "At the first gate, the paper fox grows a body.",
+   "say": "Hushed, as if watching something hatch.",
+   "shots": [["gate1", 1]]
+  },
+  {
+   "id": "ch-07",
+   "part": "PS1 Creek",
+   "title": "The trembling world",
+   "before": 0.6,
+   "text": "Still the nineties, now on the PlayStation. The land is solid, folded from triangles. But their corners jump from pixel to pixel... so the world trembles.",
+   "say": "A new landscape, broader. Slow down for “so the world trembles”.",
+   "shots": [["creek", 0.45], ["planks", 0.55]]
+  },
+  {
+   "id": "ch-08",
+   "part": "PS1 Creek",
+   "title": "Painted light",
+   "before": 0.5,
+   "text": "These torches do not light the rock. Their glow is colour, painted on beforehand.",
+   "say": "Low and close, inside a cave.",
+   "shots": [["cave", 1]]
+  },
+  {
+   "id": "ch-09",
+   "part": "PS1 Creek",
+   "title": "Seven thousand blocks",
+   "before": 0.5,
+   "text": "Pip is seven thousand blocks now, still running as two poses, taking turns.",
+   "say": "Admiring, a little amused.",
+   "shots": [["vox", 0.5], ["run2", 0.5]]
+  },
+  {
+   "id": "ch-10",
+   "part": "Gate two",
+   "title": "Games begin to draw",
+   "before": 0.5,
+   "text": "By the two thousands, some games stop chasing reality, and become cartoons.",
+   "say": "A lift in the voice. Sunshine.",
+   "shots": [["gate2", 0.56], ["sea", 0.44]]
+  },
+  {
+   "id": "ch-11",
+   "part": "Cel-Shaded Seaside",
+   "title": "The ink fox",
+   "before": 0.5,
+   "text": "Sunlight comes in only three shades. Pip's ink outline is a second fox: larger, black, turned inside out.",
+   "say": "Sharing a secret. Let “turned inside out” land.",
+   "shots": [["steps", 0.32], ["ink", 0.68]]
+  },
+  {
+   "id": "ch-12",
+   "part": "Cel-Shaded Seaside",
+   "title": "The flat sea",
+   "before": 0.5,
+   "text": "The sea is flat. A hidden map of the shore tells it where to foam.",
+   "say": "Calm, like the tide.",
+   "shots": [["foam", 1]]
+  },
+  {
+   "id": "ch-13",
+   "part": "Cel-Shaded Seaside",
+   "title": "Bones and flowers",
+   "before": 0.5,
+   "text": "Pip has bones now. His body bends as he runs, and flowers follow.",
+   "say": "Tender. Let “flowers follow” breathe.",
+   "shots": [["flowers", 1]]
+  },
+  {
+   "id": "ch-14",
+   "part": "Gate three",
+   "title": "Today",
+   "before": 1.5,
+   "text": "Today... nearly three million blades of grass, all leaning in one wind.",
+   "hold": 0.6,
+   "say": "Awe.",
+   "shots": [["gate3", 0.41], ["grass", 0.59]]
+  },
+  {
+   "id": "ch-15",
+   "part": "Real 3D Hilltop",
+   "title": "Eight million triangles",
+   "before": 0.5,
+   "text": "This windmill was sculpted from almost eight million triangles. Its detail became a picture, wrapped around a far simpler shape.",
+   "say": "Steady, impressed by the craft.",
+   "shots": [["mill4", 0.55], ["stones", 0.45]]
+  },
+  {
+   "id": "ch-16",
+   "part": "Real 3D Hilltop",
+   "title": "Fur and shadow",
+   "before": 0.5,
+   "text": "Pip has fur at last, and the sun itself casts his shadow.",
+   "say": "Fond. He has come a long way.",
+   "shots": [["fur", 0.55], ["run4", 0.45]]
+  },
+  {
+   "id": "ch-17",
+   "part": "Real 3D Hilltop",
+   "title": "The far woods",
+   "before": 0.6,
+   "text": "But look to the far woods. Those trees are flat pictures... still turning to face you.",
+   "say": "Lean in. This is the twist.",
+   "shots": [["woods", 0.42], ["far", 0.58]]
+  },
+  {
+   "id": "ch-18",
+   "part": "Closing",
+   "title": "Nothing goes extinct",
+   "before": 0.9,
+   "text": "Nothing here has gone extinct. The oldest trick lives on, at the edge of the newest world.",
+   "say": "Slow, full of affection. Let the last word fall away.",
+   "shots": [["end", 1]]
+  }
+ ]
+}
