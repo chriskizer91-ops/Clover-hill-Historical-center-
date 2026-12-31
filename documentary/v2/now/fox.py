@@ -26,7 +26,7 @@ class Toon:
     def __init__(s,V):
         s.V=V;f=HERE+'/../shared/data/pip02.npz'
         if not os.path.exists(f):import subprocess;subprocess.run([sys.executable,HERE+'/../y2002/build_pip.py'],check=True)
-        s.d=d=np.load(f);K=.50;t=V.tex(d['tex']);s.k=[(V.mesh(V.mat(TOON,map=t,x=(K,0,0,0)),d['pos'],d['tri'],d['nrm'],None,d['uv']),d['pos'],d['nrm'],d['bone'],d['weight'])];ik=d['pos']+d['inkn']*d['inkw'][:,None];s.k.append((V.mesh(V.mat(INK),ik,d['tri'],d['nrm']),ik,d['nrm'],d['bone'],d['weight']))
+        s.d=d=np.load(f);K=.57;t=V.tex(d['tex']);s.k=[(V.mesh(V.mat(TOON,map=t,x=(K,0,0,0)),d['pos'],d['tri'],d['nrm'],None,d['uv']),d['pos'],d['nrm'],d['bone'],d['weight'])];ik=d['pos']+d['inkn']*d['inkw'][:,None];s.k.append((V.mesh(V.mat(INK),ik,d['tri'],d['nrm']),ik,d['nrm'],d['bone'],d['weight']))
         for n,q in(('eyes',0),('brows',0),('mouths',0)):P=d[f'face_{n}_pos']+d[f'face_{n}_nrm']*.004;b=np.full((len(P),4),4,np.uint8);w=np.zeros((len(P),4),f4);w[:,0]=1;s.k.append((V.mesh(V.mat(23,map=V.tex(d['face_'+n][q]),x=(K,0,0,0)),P,d[f'face_{n}_tri'],d[f'face_{n}_nrm'],None,d[f'face_{n}_uv']),P,d[f'face_{n}_nrm'],b,w))
         th,ph=np.meshgrid(np.linspace(0,2*np.pi,97),np.linspace(0,2*np.pi,13));q=np.stack([np.cos(th)*(1+.011*np.cos(ph)),.011*np.sin(ph),np.sin(th)*(1+.011*np.cos(ph))],-1);j,i=np.meshgrid(np.arange(12),np.arange(96),indexing='ij');a=(j*97+i).ravel();s.gR=V.group();s.br=V.blas([V.mesh(V.mat(GLOW,col=(1.,.60,.20),x=(11,0,0,0)),q.reshape(-1,3),np.concatenate([np.stack([a,a+1,a+97],1),np.stack([a+1,a+98,a+97],1)]))]);s.bl=V.blas([k[0] for k in s.k],2);s.g=V.group();s.hide()
     def hide(s):V=s.V;S=V.S;S.pad[0]=0;S.mist[3]=0;[V.crowd(g,[place((0,-3000,0))]*2,[b]*2) for g,b in((s.g,s.bl),(s.gR,s.br))]

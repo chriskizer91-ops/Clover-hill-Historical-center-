@@ -88,7 +88,7 @@ class Film:
     def shot_blades(s,u,t,secs):
         s.hour('golden',sun=aim(48,25),sunc=(11,7.6,4.2),sig=.008,fognoise=.8);s.sky((-22,13,26,0,1,.75),(20,17,24,1,1,.65),(2,24,18,2,-1,.5));s.motes(900,(1,7.2,-318),(15,10.8,-282),(.004,.011));K=[(0,dict(p=(9.0,-288.6,.40),q=(8.4,-302,.62))),(.45,dict(p=(8.2,-295.6,.35),q=(7.6,-312,.95))),(.78,dict(p=(7.8,-301.6,.62),q=(7.9,-330,4.5))),(1,dict(p=(7.7,-304.8,1.20),q=(9.0,-345,13.)))]
         def at(e):q=glide(K,e,'p');return v3(q[0],s.V.y(q[0],q[1])+q[2],q[1])
-        e=.04+.96*u;eye=at(e);vel=(at(e+.004)-at(e-.004))/(.008/.96*secs);r=glide(K,e,'q');to=v3(r[0],s.V.y(r[0],max(r[1],-320))+r[2],r[1])
+        e=.04+.96*u;eye=at(e);vel=(at(e+.004)-at(e-.004))/(.008/.96*secs)*.45;r=glide(K,e,'q');to=v3(r[0],s.V.y(r[0],max(r[1],-320))+r[2],r[1])
         bx=7.1-.42*t;bz=-301.6+.06*t;s.bug().place((bx,s.V.y(bx,bz)+.22,bz),-1.75,t*1.5);fw=nrm((to-eye)*[1,0,1]);return dict(eye=eye,to=to,vel=vel,fov=48,pip=False,press=(eye[0]+fw[0]*.22,eye[2]+fw[2]*.22,.60),lens=.0035,focus=mixf(1.5,7.,ease(.58,1.,u)),spp=3,film=dict(ex=.56))
     def shot_tower(s,u,t,secs):
         s.hour('golden',sun=aim(197,21),sunc=(10.5,7.0,3.8));s.sky((-14,24,30,0,1,.8),(14,33,24,1,-1,.6),(-34,12,22,2,1,.7));K=[(0,dict(eye=(4.9,37.0,-381.6),to=(8.9,38.3,-388))),(.5,dict(eye=(5.9,37.0,-384.3),to=(8.3,38.4,-389.6))),(1,dict(eye=(6.75,37.05,-386.3),to=(7.32,38.35,-390.2)))];e=ease(-.05,1.02,u);return dict(eye=glide(K,e,'eye'),to=glide(K,e,'to'),fov=44,pip=False,sail=1.1,film=dict(ex=.53))

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proves on real pictures and real rays what SPEC.md says. About two minutes on three threads.     python3 test     (python3 test --film ../out/film  also looks through finished pictures)"""
+"""Proves on real pictures and real rays what SPEC.md says. About two minutes on three threads.     python3 test     (--threads 1  leaves the other processors alone;  python3 test --film ../out/film  also looks through finished pictures)"""
 import sys,os,time,json;H=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,H)
 bad=[]
 def ok(c,t):print(('  ok   ' if c else '  BAD  ')+t,flush=True);bad.append(t) if not c else None
@@ -11,16 +11,17 @@ if '--film' in sys.argv:     # finished pictures: number, size, flashes
         J=[np.sign(b-a)*(np.abs(b-a)>25) for a,b in zip(L,L[1:])];big=[k for k,j in enumerate(J) if max((j>0).mean(),(j<0).mean())>.25];ok(max([sum(1 for q in big if k<=q<k+30) for k in big] or [0])<=3,f'{i}: sudden changes over a quarter of the picture: {len(big)}')
     sys.exit(1 if bad else 0)
 from shots import *
-sec={q['id']:q['secs'] for q in json.load(open(H+'/../plan.json'))['shots']};f=Film(verbose=False);V=f.V;C=V.count
+sec={q['id']:q['secs'] for q in json.load(open(H+'/../plan.json'))['shots']};f=Film(int(sys.argv[sys.argv.index('--threads')+1]) if '--threads' in sys.argv else 3,False);V=f.V;C=V.count
 print('What stands there')
 x,k=f.frame('blades',.5,sec['blades'],480,270)
 ok(V.clumps==206889 and C['blades']==2896446,f"all {V.clumps*14:,} blades of the game are there in every picture, {C['blade triangles']} triangles each")
+ok(C['bank clumps']==5341,f"added on the steep banks of the mill's hill, where the game has none: {C['bank clumps']:,} clumps, {C['bank clumps']*14:,} blades")
 ok(C['trees']==675 and len(V.TM)==675,f"{C['trees']} trees, all complete at any distance; leaves of one oak {C['oak']['leaves']:,}, elder {C['elder']['leaves']:,}, birch {C['birch']['leaves']:,}, needles of one pine {C['pine']['leaves']:,}")
 lv=sum(C[q['name']]['leaves']*int((V.Tix==q['bl']).sum()) for q in V.tree);print(f'       leaves and needles in the valley: {lv:,}')
 ok(C['far trees']==392,f"{C['far trees']} trees outside the cliffs are flat: 2 triangles each, {8} photographs a kind, 192 x 256 dots")
 ok(150000<=f.P.nh<=400000,f"{f.P.nh:,} hairs on Pip ({f.P.nh-16000:,} of fur, 16,000 of wool), {f.P.ny:,} strands of yarn in his scarf")
 f.frame('close',.5,sec['close'],480,270);held,all_=V.census();near=0
-tot=sum(all_.values())+(C['blades']*C['blade triangles'] if V.gB not in all_ else 0);ok(tot>1e9,f'triangles held once {held:,}; if every copy were written out {tot:,}');print(f"       windmill tower {C['tower']:,}, its roof {C['roof']:,}, one rock {C['rockA']:,} (365 rocks), land {C['ground']:,}")
+tot=sum(all_.values())+(C['blades']+C['bank clumps']*14)*C['blade triangles'];ok(tot>1e9,f'triangles held once {held:,}; if every copy were written out {tot:,}');print(f"       windmill tower {C['tower']:,}, its roof {C['roof']:,}, one rock {C['rockA']:,} (365 rocks), land {C['ground']:,}")
 print('Real stones, not pictures of stones')
 y=V.mp[1]+4.2;a=np.linspace(math.radians(195),math.radians(255),400);o=V.probe(np.stack([V.mp[0]-np.cos(a)*3.4,a*0+y,V.mp[2]-np.sin(a)*3.4],1),np.stack([np.cos(a),a*0,np.sin(a)],1));r=np.hypot(o[:,0]-V.mp[0],o[:,2]-V.mp[2]);r=r[o[:,7]==STONE];q=(np.percentile(r,99)-np.percentile(r,1))*1000;ok(q>20,f'at one height the edge of the tower goes in and out by {q:.0f} mm (the light model of the game: 0)')
 print('Flat trees turn to face us and change their photograph')

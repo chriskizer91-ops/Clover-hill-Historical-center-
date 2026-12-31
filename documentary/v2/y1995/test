@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proves the limits: first on the two chips, then on real pictures of all shots.   ./test        about 20 seconds
+"""Proves the limits: first on the two chips, then on real pictures of all shots.   ./test        about 8 seconds
    ./test --full FILE   also reads the numbers of a finished run (./draw --stats FILE)"""
 import json, math, os, sys
 os.environ.setdefault('OMP_NUM_THREADS','1'); os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
@@ -50,7 +50,7 @@ for n,fn in SHOTS.items():
         w=k/7; sec=SEC.get(n,6.); f=fn(s,w,w*sec,sec); T.append(s.st['tris']); B.append(s.st['bytes']); O.append(s.st['px']/76800); Cc.append(len(np.unique(f.reshape(-1,3),axis=0))); fine&=f.shape==(240,320,3) and set(np.unique(f).tolist())<=L32 and s.st['toobig']==0
     worst=max(worst,max(T)); ok(f'{n}: 320 x 240, 32 steps a colour, under 4,000 triangles',fine and max(T)<4000,f'{min(T)} to {max(T)} triangles, list {max(B)/1024:.0f} KB, every dot painted {max(O):.1f} times, {max(Cc)} colours')
 # the slowed-down painting is the engine's own list, cut off
-f1=SHOTS['painter'](s,.36,.36*8,8.); n1,N=s.count; f2=SHOTS['painter'](s,.599,.599*8,8.); n2,_=s.count; full=SHOTS['painter'](s,.60,.60*8,8.); ok('painter: the cut-off list grows, and whole it is the ordinary picture',n1<n2<=N and np.abs(f2.astype(int)-full).max(-1).astype(bool).mean()<.12,f'{n1} and {n2} of {N}')
+f1=SHOTS['painter'](s,.45,.45*8,8.); n1,N=s.count; f2=SHOTS['painter'](s,.799,.799*8,8.); n2,_=s.count; full=SHOTS['painter'](s,.80,.80*8,8.); ok('painter: the cut-off list grows, and whole it is the ordinary picture',n1<n2<=N and n2>.95*N and s.count is None and np.abs(f2.astype(int)-full).max(-1).astype(bool).mean()<.12,f'{n1} and {n2} of {N}')
 a=SHOTS['swim'](s,.4,2.6,6.5); SHOTS['torch'](s,.2,1,6.); b=SHOTS['swim'](s,.4,2.6,6.5); ok('a picture does not depend on what was drawn before it',(a==b).all())
 if '--full' in sys.argv:
     q=[json.loads(l) for l in open(sys.argv[sys.argv.index('--full')+1])]; d={}

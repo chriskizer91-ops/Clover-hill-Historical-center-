@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""test [FILMDIR]    Measures the limits of 1993 on real pictures of the five shots, and on every file of the game. About 20 seconds. Ends with an error if one is broken."""
+"""test [FILMDIR]    Measures the limits of 1993 on real pictures of the five shots, and on every file of the game. About 2 seconds. Ends with an error if one is broken."""
 import sys,os,json,struct; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from PIL import Image
@@ -8,7 +8,7 @@ FILM=sys.argv[1] if len(sys.argv)>1 else HERE+'/../out/film'; bad=[]
 def check(ok,what): print('  ok   ' if ok else '  BAD  ',what); bad.extend([] if ok else [what])
 make(); w=open(HERE+'/data/meadow.wad','rb').read(); n,o=struct.unpack('<ii',w[4:12]); L=[(w[o+16*i+8:o+16*i+16].rstrip(b'\0').decode(),)+struct.unpack('<ii',w[o+16*i:o+16*i+8]) for i in range(n)]; nm=[l[0] for l in L]; get=lambda i:w[L[i][1]:L[i][1]+L[i][2]]
 print('the game file: %d lumps, %d KB'%(n,len(w)//1024)); pal=get(nm.index('PLAYPAL')); cm=np.frombuffer(get(nm.index('COLORMAP')),np.uint8)
-check(nm.count('PLAYPAL')==1 and len(pal)==768,'one palette of 256 colours'); check(len(cm)==32*256 and (cm[:256]==np.arange(256)).all(),'32 light copies of it, the first untouched')
+check(nm.count('PLAYPAL')==1 and len(pal)==768,'one palette of 256 colours'); check(all(v%4==0 for v in pal) and len({pal[3*i:3*i+3] for i in range(256)})==256,'red, green and blue in the 64 steps of a VGA card, all 256 colours different'); check(len(cm)==32*256 and (cm[:256]==np.arange(256)).all(),'32 light copies of it, the first untouched')
 P=np.frombuffer(pal,np.uint8).reshape(256,3)@np.array([.3,.59,.11]); lum=[P[cm[k*256:(k+1)*256]].mean() for k in range(32)]; check(all(a>b for a,b in zip(lum,lum[1:])),'each copy darker than the one before (%.0f down to %.0f of 255)'%(lum[0],lum[-1]))
 fl=range(nm.index('F_START')+1,nm.index('F_END')); check(all(L[i][2]==4096 for i in fl if nm[i]!='F_SKY1'),'%d floor pictures, all 64 x 64'%(len(fl)-1))
 def pic(i):
