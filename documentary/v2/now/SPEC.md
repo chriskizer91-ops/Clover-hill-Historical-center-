@@ -55,7 +55,7 @@ Shares of the shot, for the words:
 | `whoNow` | the portrait. An ear twitches from .34 |
 | `follow` | cartoon Pip alone until .15; the ring passes his boot tops at .19, scarf .24, eyes .29, ear tips .36, gone at .40; he looks at his paws .55 to .76, left and right; looks up into the light from .86 |
 | `noise` | 0 to .47 the raw picture, camera still; .47 to .76 the edge sweeps from left to right (over Pip .58 to .63, over the mushroom .62 to .69); then clean. The two marks are `A_` and `B_` in `shots.py`. Pip is seen from behind |
-| `blades` | low through the grass; over a small path at .4; a Thornbug, half hidden, trots off to the left .36 to .58; from .75 the camera lifts and the hill opens |
+| `blades` | low and slow through the grass, from the edge of a small path; a Thornbug, half hidden, trots off to the left until .45; from .75 the camera lifts and the hill opens. At twice this speed the blades at the lens flickered five times a second over more than a quarter of the picture; now three at most, measured with the studio's own check |
 | `tower` | sails before the wall 0 to .4; their shadow crosses it 0 to .4 and again .5 to .7; from .6 the camera is close at the edge, stones against the sky |
 | `hairs` | an ear flicks at .34; his eyes come to us .58 to .66 and his head follows by .70; the scarf comes in from .64. The windmill is mirrored in his eyes and nose, best from .7 |
 | `paper` | 0 to .2 over the real forest; .2 to .4 over the edge and down, with a bend to the left between two pines (straight on, a branch whips across the lens); .4 to 1 round the oak. Its photograph changes at .487, .694 and .853 (pictures 113, 161, 198), a hard change as in the game; from .88 on the camera slows, so that the next change is never reached |

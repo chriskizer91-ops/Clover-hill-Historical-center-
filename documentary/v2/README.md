@@ -25,7 +25,7 @@ python3 cut/sound.py                           the sound
 python3 cut/cut.py film.mp4                    the film
 ```
 
-`cut/moments.py` shows the picture that stands on the screen at every phrase. Films, drawings and recordings stay out of git. The film was drawn before Pip's knees were put right in the game (31 December 2026): a new `node shared/export.js` brings the better run.
+`cut/moments.py` shows the picture that stands on the screen at every phrase. Films, drawings and recordings stay out of git. Pip's run comes from the game after his knees were put right there; only in `dawn`, where he is tiny, he still runs the old way.
 
 - The words: `script.json`. The notes in the notebook: `cut/notes.json`.
 - The sound ages with the picture: 11,025 samples of 8 bits in 1993, 4-bit ADPCM in 1995, 32 kHz in 2002, untouched today. The narrator is never touched.
