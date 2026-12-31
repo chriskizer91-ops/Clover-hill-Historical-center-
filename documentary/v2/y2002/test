@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""Proves the limits of the machine: first on the drawing chip alone, then on real pictures of all five shots.
+test                 about half a minute
+test --film DIR      also looks through a finished film (DIR/shots/ID/*.png) for flashes and for the right size"""
+import os,sys,json,numpy as np
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE);bad=[]
+def ok(c,t):print(('  ok   ' if c else '  WRONG ')+t);bad.append(t) if not c else None
+from engine.gx import *;from engine import gx as gxm
+HERE=os.path.dirname(os.path.abspath(__file__))
+print('THE CHIP');g=GX();I=np.eye(4)
+T3=np.array([(-.7,-.8,.5),(.83,-.31,.5),(-.11,.77,.5)]);W=np.full((3,4),255,np.uint8);C=Chain().step(c=('zero','zero','zero','ras'))
+g.begin((0,0,0));g.draw(I,T3,[(0,1,2)],C,col=[W],cull='none');n=len(np.unique(g.efb().reshape(-1,3),axis=0));ok(n==2,'one sample a dot: a white triangle on black gives %d colours, no in-between dots at its edge'%n);ok(g.efb().shape==(480,640,3),'picture 640 x 480');a=g.display(True,False);ok(len(np.unique(a.reshape(-1,3),axis=0))<=5,'only the copy to the television blends, three lines with 16, 32, 16 of 64: %d greys'%len(np.unique(a.reshape(-1,3),axis=0)))
+ok(int(g.z().max())==0xffffff,'depth list of 24 bits (largest number %d)'%g.z().max())
+for t,f in(('a picture of 512 x 512 is refused',lambda:Texture(np.zeros((512,512,4),np.uint8))),('a picture of 100 x 64 is refused (no power of two)',lambda:Texture(np.zeros((64,100,4),np.uint8)))):
+    try:f();ok(False,t)
+    except ValueError:ok(True,t)
+def refuse(t,ch,**k):
+    try:g.draw(I,T3,[(0,1,2)],ch,col=[W],**k);ok(False,t)
+    except (ValueError,IndexError):ok(True,t)
+c=Chain();[c.step(c=('prev','ras','half','zero')) for _ in range(17)];refuse('17 colour steps are refused (16 is the most)',c);u=np.zeros((3,2));x=Texture(np.zeros((8,8,4),np.uint8));refuse('9 pictures at once are refused (8 is the most)',C,tex=[x]*9);refuse('9 picture coordinates are refused (8 is the most)',C,uv=[u]*9)
+try:g.light(np.zeros((1,3)),np.ones((9,3)),np.ones((9,3)));ok(False,'9 lamps are refused')
+except AssertionError:ok(True,'9 lamps are refused (8 is the most)')
+ok('nrm' not in [f[0] for f in gxm.Draw._fields_],'the drawing call has no place for directions: the light can only be worked out at the corners')
+L=np.array([.3,.2,1.])/np.linalg.norm([.3,.2,1.]);N=np.array([(-.9,0,.43),(.9,0,.43),(0,.0,1.)]);l=g.light(N,L,(1,1,1),signed=True);g.begin((0,0,0));g.draw(I,T3,[(0,1,2)],C,col=[l],cull='none');P=(T3[:,:2]*[1,-1]*.5+.5)*[640,480];m=P.mean(0).astype(int);got=int(g.efb()[m[1],m[0],0]);ok(abs(got-l[:,0].mean())<2,'in the middle of a triangle the light is the mean of its corners (%d, corners %s), not worked out again'%(got,l[:,0].tolist()))
+a=np.random.default_rng(1).integers(0,255,(64,64,3)).astype(np.uint8);x=Texture(a,'cmpr',False);o=np.empty((64,64,4),np.uint8);gxm.L.gx_tex_get(x.id,o.ctypes.data_as(gxm.P));q=max(len(np.unique(o[j:j+4,i:i+4].reshape(-1,4),axis=0)) for j in range(0,64,4) for i in range(0,64,4));ok(q<=4 and x.bytes==2048,'squeezed pictures: at most %d colours in every block of 4 x 4 dots, half a byte a dot'%q)
+print('THE PICTURES');import shots
+plan={s['id']:s['secs'] for s in json.load(open(HERE+'/../plan.json'))['shots']};S=shots.Scene();D=S.pd.D;t=len(D['tri']);f=sum(len(D['face_%s_tri'%k]) for k in('eyes','brows','mouths'));ok(2000<=t+f<=3000,'Pip: %d triangles, and %d for his face drawings: %d'%(t,f,t+f));ok(D['bone'].max()<24,'bones: the shared 24');R=[]
+for sid in shots.SHOTS:
+    n=round(plan[sid]*30);sh=shots.SHOTS[sid](S,plan[sid],n)
+    for u in(.04,.3,.5,.72,.97):
+        k=round(u*(n-1));sh.draw(k);st=S.count();st['shot']=sid;st['picture']=k;st['sizes']=sorted((max(t.w,t.h) for t in S.g.used.values()));R.append(st)
+        if sid=='ink' and u==.5:a=S.finish();sh.draw(3);sh.draw(k);ok(np.array_equal(a,S.finish()),'a picture drawn again, after another one, is the same dot for dot')
+M=lambda k:max(r[k] for r in R)
+for sid in shots.SHOTS:q=[r for r in R if r['shot']==sid];print('       %-6s triangles %6d to %6d, drawing calls %d, pictures %d, %d KB of them'%(sid,min(r['tris'] for r in q),max(r['tris'] for r in q),max(r['draws'] for r in q),max(r['textures'] for r in q),max(r['texture_bytes'] for r in q)/1024))
+ok(M('tris')<=60000,'most triangles sent in one picture, everything counted, ink copies and shadow too: %d of 60000'%M('tris'));ok(M('max_texture')<=256,'largest picture used: %d'%M('max_texture'));z=max(R,key=lambda r:len(r['sizes']))['sizes'];ok(np.mean(np.array(z)<=128)>=.5,'%d of %d pictures are 128 or smaller'%(sum(v<=128 for v in z),len(z)));ok(M('max_steps')<=16,'most colour steps in a chain: %d of 16'%M('max_steps'));ok(M('max_pictures_at_once')<=8,'most pictures read for one dot: %d of 8'%M('max_pictures_at_once'));ok(M('lights')<=2,'lamps a corner: %d of 8'%M('lights'));ok(M('texture_bytes')<16e6,'pictures in memory: %d KB'%(M('texture_bytes')/1024));ok(max(r['pixels'] for r in R)<162e6*4/30,'dots filled in one picture: %.1f million; the chip could do 21.6 million in 1/30 s'%(M('pixels')/1e6))
+if '--film' in sys.argv:
+    from PIL import Image;d=sys.argv[sys.argv.index('--film')+1];print('THE FILM')
+    for sid in shots.SHOTS:
+        p=os.path.join(d,'shots',sid);F=sorted(f for f in os.listdir(p) if f.endswith('.png')) if os.path.isdir(p) else []
+        if not F:print('       %s is not there'%sid);continue
+        ok(len(F)==round(plan[sid]*30) and Image.open(os.path.join(p,F[0])).size==(640,480),'%s: %d pictures of 640 x 480'%(sid,len(F)));Y=np.array([np.asarray(Image.open(os.path.join(p,f)).convert('L').resize((40,30),Image.BOX),float)/255 for f in F]);
+        # a flash: the brightness of a spot goes up and down again (or down and up) by a tenth and more within a third of a second; counted when a quarter of the picture does it together
+        ex=np.zeros(Y.shape);w=5
+        for i in range(w,len(Y)-w):a=Y[i]-Y[i-w];b=Y[i]-Y[i+w];ex[i]=(a*b>0)&(np.minimum(abs(a),abs(b))>.1)
+        fl=(ex.mean((1,2))>.25);worst=max((int(np.sum(np.diff(np.r_[0,fl[i:i+30].astype(int)])==1)) for i in range(0,max(1,len(Y)-29))),default=0);ok(worst<=3,'%s: at most %d flashes a second over a quarter of the picture (3 allowed)'%(sid,worst))
+print('ALL RIGHT' if not bad else '%d THINGS WRONG'%len(bad));sys.exit(bool(bad))

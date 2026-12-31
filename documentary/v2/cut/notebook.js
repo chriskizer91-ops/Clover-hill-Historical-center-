@@ -1,0 +1,20 @@
+// The field notebook beside the old ages, and the small cards on the wide picture. One see-through picture for every state:
+//   node cut/notebook.js states.json folder      states: [{name, kind:'page'|'card'|'title'|'end', year, machine, facts:[[big,small]…], head, text, pic}]
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
+const S=JSON.parse(fs.readFileSync(process.argv[2])),out=process.argv[3];fs.mkdirSync(out,{recursive:true});
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const uri=f=>f&&fs.existsSync(f)?`data:image/${f.endsWith('jpg')?'jpeg':'png'};base64,`+fs.readFileSync(f).toString('base64'):'';
+const css=`@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;position:relative;font-family:'Baloo 2',sans-serif;color:#2b2118;overflow:hidden}
+.page{position:absolute;left:0;top:0;width:480px;height:1080px;background:#fffaf0;border-right:8px solid #2b2118;padding:44px 34px 40px 38px;display:flex;flex-direction:column;background-image:repeating-linear-gradient(#0000 0 53px,#cfe3ee 53px 55px);background-position:0 30px}
+.year{font-size:128px;font-weight:800;line-height:.9;letter-spacing:-2px}.mach{font-size:36px;font-weight:700;line-height:1.1;margin-top:6px}
+.pic{margin:26px 0 0;background:#2b2118;border:6px solid #2b2118;border-radius:18px;overflow:hidden;align-self:stretch}.pic img{display:block;width:100%;image-rendering:pixelated}
+.facts{margin-top:26px;display:grid;gap:12px}.facts b{display:block;font-size:52px;font-weight:800;line-height:1}.facts i{display:block;font-style:normal;font-size:30px;font-weight:600;line-height:1.15}
+.now{margin-top:auto;background:#ffd23f;border:6px solid #2b2118;border-radius:24px;padding:16px 22px 18px;box-shadow:0 7px 0 #2b2118}.now b{display:block;font-size:42px;font-weight:800;line-height:1.05}.now i{display:block;font-style:normal;font-size:32px;font-weight:600;line-height:1.18;margin-top:6px}
+.card{position:absolute;left:60px;top:56px;background:#fffaf0;border:5px solid #2b2118;border-radius:26px;padding:14px 32px 16px;box-shadow:0 7px 0 #2b2118;max-width:900px}.card b{display:block;font-size:52px;font-weight:800;line-height:1.05}.card i{display:block;font-style:normal;font-size:36px;font-weight:600;line-height:1.2}
+.title,.end{position:absolute;inset:0;padding-top:96px;text-align:center;color:#fffaf0;text-shadow:0 6px 30px rgba(20,25,30,.55),0 2px 6px rgba(20,25,30,.5)}.title b,.end b{display:block;font-size:176px;font-weight:800;line-height:1}.title i,.end i{display:block;font-style:normal;font-size:52px;font-weight:600;margin-top:12px}.end b{font-size:136px}.end i{font-size:38px;font-weight:700;letter-spacing:6px;margin-top:16px}.end u{display:block;text-decoration:none;font-size:30px;font-weight:600;margin-top:12px}`;
+const html={page:s=>`<div class="page"><div class="year">${esc(s.year)}</div><div class="mach">${esc(s.machine)}</div>${uri(s.pic)?`<div class="pic"><img src="${uri(s.pic)}"></div>`:''}<div class="facts">${(s.facts||[]).map(f=>`<div><b>${esc(f[0])}</b><i>${esc(f[1])}</i></div>`).join('')}</div>${s.head?`<div class="now"><b>${esc(s.head)}</b>${s.text?`<i>${esc(s.text)}</i>`:''}</div>`:''}</div>`,
+ card:s=>`<div class="card"><b>${esc(s.head)}</b>${s.text?`<i>${esc(s.text)}</i>`:''}</div>`,title:s=>`<div class="title"><b>${esc(s.head)}</b><i>${esc(s.text)}</i></div>`,end:s=>`<div class="end"><b>${esc(s.head)}</b><i>${esc(s.text)}</i><u>${esc(s.small||'')}</u></div>`};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1920,height:1080}});await p.setContent(`<style>${css}</style><body>`);
+ for(const s of S){await p.evaluate(h=>{document.body.innerHTML=h},html[s.kind](s));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(30);const o=await p.evaluate(()=>{const q=document.querySelector('.page');return q?q.scrollHeight-q.clientHeight:0});if(o>2)console.log('TOO FULL by',o,s.name);await p.screenshot({path:path.join(out,s.name+'.png'),omitBackground:true})}
+ await b.close()})().catch(e=>{console.error(e);process.exit(1)});

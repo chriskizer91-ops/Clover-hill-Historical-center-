@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""draw --plan ../plan.json --shot ID --out ../out/film            every picture of a shot: ../out/film/shots/ID/00000.png ...  (pictures that are there already are skipped)
+draw --plan ../plan.json --shot ID --still .1,.5,.9 --out DIR     only these moments: DIR/ID-1.png ...
+--stats FILE   what every picture cost, one line of JSON each"""
+import argparse,hashlib,json,os,sys,multiprocessing as mp
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
+def work(a):
+    sid,secs,n,todo,stats=a
+    import shots,numpy as np;from PIL import Image
+    S=shots.Scene();sh=shots.SHOTS[sid](S,secs,n);L=[]
+    for k,f in todo:
+        sh.draw(k);st=S.count();im=S.finish();Image.fromarray(im).save(f+'.part','PNG',compress_level=4);os.replace(f+'.part',f);st.update(shot=sid,picture=k,hero=sum(t for n_,t in S.g.log if n_ in('hero','hero ink','face')));L.append(st)
+    return L
+def main():
+    p=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter);p.add_argument('--plan',default=HERE+'/../plan.json');p.add_argument('--shot',required=True);p.add_argument('--out',required=True);p.add_argument('--still');p.add_argument('--stats');p.add_argument('--threads',type=int,default=2);a=p.parse_args()
+    plan=json.load(open(a.plan));q={x['id']:x for x in plan['shots']}[a.shot];secs=q['secs'];n=round(secs*plan.get('fps',30))
+    if a.still:os.makedirs(a.out,exist_ok=True);todo=[(min(n-1,round(float(u)*(n-1))),os.path.join(a.out,'%s-%d.png'%(a.shot,i+1))) for i,u in enumerate(a.still.split(','))]
+    else:
+        # pictures of another length or of older code are not carried on with: they are drawn again
+        d=os.path.join(a.out,'shots',a.shot);os.makedirs(d,exist_ok=True);h=hashlib.md5()
+        for f in('scene.py','shots.py','hero.py','world.py','paints.py','build_pip.py','engine/gx.cpp','engine/gx.py'):h.update(open(os.path.join(HERE,f),'rb').read())
+        now=dict(pictures=n,code=h.hexdigest()[:12]);now.update(pip95=hashlib.md5(open(os.path.join(HERE,'../shared/data/pip95.npz'),'rb').read()).hexdigest()[:12]) if a.shot=='drawn' else None;m=os.path.join(d,'made.json')
+        if not(os.path.exists(m) and json.load(open(m))==now):
+            for f in os.listdir(d):
+                if f.endswith('.png') or f.endswith('.part'):os.remove(os.path.join(d,f))
+            json.dump(now,open(m,'w'))
+        todo=[(k,os.path.join(d,'%05d.png'%k)) for k in range(n)];todo=[x for x in todo if not os.path.exists(x[1])]
+    if not todo:print(a.shot,'is there already');return
+    t=max(1,min(a.threads,2,len(todo)));jobs=[(a.shot,secs,n,todo[i::t],a.stats) for i in range(t)]
+    if t==1:R=[work(jobs[0])]
+    else:
+        with mp.get_context('fork').Pool(t) as P:R=P.map(work,jobs)
+    L=sorted(sum(R,[]),key=lambda s:s['picture']);print(a.shot,len(L),'pictures, triangles',min(s['tris'] for s in L),'to',max(s['tris'] for s in L))
+    if a.stats:open(a.stats,'a').write(''.join(json.dumps(s)+'\n' for s in L))
+if __name__=='__main__':main()

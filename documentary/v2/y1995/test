@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Proves the limits: first on the two chips, then on real pictures of all shots.   ./test        about 20 seconds
+   ./test --full FILE   also reads the numbers of a finished run (./draw --stats FILE)"""
+import json, math, os, sys
+os.environ.setdefault('OMP_NUM_THREADS','1'); os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
+H=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[H]
+import numpy as np, psx
+from psx import VRAM, gp0
+bad=0
+def ok(name,yes,what=''):
+    global bad; bad+=not yes; print(('  ok   ' if yes else '  FAIL ')+name+(f'  {what}' if what!='' else ''))
+xy=lambda x,y:((y&0xFFFF)<<16)|(x&0xFFFF)
+def fresh(): VRAM[:]=0; gp0(0xE3000000,0xE4000000|319|(239<<10),0xE5000000,0xE1000200,0xE2000000,0xE6000000)
+print('the drawing chip')
+fresh(); gp0(0x28646464,xy(0,0),xy(64,0),xy(0,64),xy(64,64)); a=psx.frame()[:64,:64]; ok('a plain one-coloured polygon is not dithered',len(np.unique(a.reshape(-1,3),axis=0))==1)
+fresh(); gp0(0x38646464,xy(0,0),0x646464,xy(64,0),0x646464,xy(0,64),0x646464,xy(64,64)); D=np.array([[-4,0,-3,1],[2,-2,3,-1],[-3,1,-4,0],[3,-1,2,-2]]); want=np.clip(100+np.tile(D,(16,16)),0,255)>>3; ok("a shaded one is, with the chip's own 4 x 4 table",(((VRAM[:64,:64]&31).astype(int))==want).all())
+ok('right and lower edge are left out',VRAM[10,64]==0 and VRAM[64,10]==0 and VRAM[63,63]!=0)
+def tex():                                                                      # a 4-bit ramp picture at page 5, palette at line 480
+    for v in range(64):
+        for u in range(0,64,4): VRAM[v,320+u//4]=sum(((u+k)//4)<<(4*k) for k in range(4))
+    VRAM[480,0:16]=[1+i for i in range(16)]
+fresh(); tex(); C=(480<<6)<<16; gp0(0x2D808080,xy(0,0),C|0,xy(100,0),(5<<16)|63,xy(0,50),63<<8,xy(37,50),(63<<8)|63)          # raw: far edge is shorter, as in perspective
+row=[int(x) for x in VRAM[0,:100]&0x7FFF]; ok('a picture is stretched straight across the screen, no correction for depth',all(abs(v-(1+(round(x*63/100)//4)))<=1 for x,v in enumerate(row)))
+fresh(); tex(); gp0(0xE1000000); gp0(0x2C808080,xy(0,0),C|0,xy(64,0),(5<<16)|64,xy(0,64),64<<8,xy(64,64),(64<<8)|64); ok('128 is neutral: a picture times 128 stays what it was',(VRAM[5,:60]==[1+u//4 for u in range(60)]).all())
+for m,(name,f) in enumerate((('half and half',lambda b,f:(b+f)>>1),('add',lambda b,f:min(31,b+f)),('subtract',lambda b,f:max(0,b-f)),('add a quarter',lambda b,f:min(31,b+(f>>2))))):
+    fresh(); gp0(0x280000A0,xy(0,0),xy(8,0),xy(0,8),xy(8,8),0xE1000000|(m<<5),0x2A000050,xy(0,0),xy(8,0),xy(0,8),xy(8,8)); ok(f'mixing: {name}',(VRAM[2,2]&31)==f(20,10),int(VRAM[2,2]&31))
+fresh(); gp0(0x28FFFFFF,xy(-600,0),xy(500,0),xy(-600,100),xy(500,100)); ok('a polygon wider than 1023 dots is refused',VRAM.max()==0)
+fresh(); psx.ot_clear(); psx.ot_add(100,(0x280000FF,xy(0,0),xy(9,0),xy(0,9),xy(9,9))); psx.ot_add(900,(0x2800FF00,xy(0,0),xy(9,0),xy(0,9),xy(9,9))); psx.ot_add(100,(0x28FF0000,xy(0,0),xy(4,0),xy(0,4),xy(4,4))); psx.ot_draw(); ok('no depth buffer: the ordering table is painted far to near, what came last into a slot goes first',(VRAM[2,2]&31)==31 and (VRAM[2,2]>>5)==0)
+print('the geometry chip')
+UNR=[max(0,(0x40000//(i+0x100)+1)//2-0x101) for i in range(257)]
+def div(h,z):
+    if not h<z*2: return 0x1FFFF
+    s=16-z.bit_length(); n=h<<s; d=z<<s; u=UNR[(d-0x7FC0)>>7]+0x101; d=(0x2000080-d*u)>>8; d=(0x80+d*u)>>8; return min(0x1FFFF,(n*d+0x8000)>>16)
+r=np.random.RandomState(1); Hh=257; psx.ctl(Hh,160,120,0,0,(0,0,0),0); R=np.linalg.qr(r.normal(size=(3,3)))[0]; M=psx.mat(R,(10,-40,9000)); V=r.randint(-8000,8000,(4000,3)); got=psx.rtps(M,V); m=[int(x) for x in M.r]; t=[int(x) for x in M.t]; same=0
+for v,g in zip(V.tolist(),got.tolist()):
+    c=[(t[k]*4096+m[k*3]*v[0]+m[k*3+1]*v[1]+m[k*3+2]*v[2])>>12 for k in range(3)]; z=min(65535,max(0,c[2])); q=div(Hh,z); sx=max(-1024,min(1023,(q*max(-32768,min(32767,c[0]))+(160<<16))>>16)); sy=max(-1024,min(1023,(q*max(-32768,min(32767,c[1]))+(120<<16))>>16)); same+=[sx,sy,z]==g[:3]
+ok('4,000 corners: same whole dots as the published formula with its division table',same==4000,same)
+ok('matrices are 1.3.12 whole numbers',max(abs(x) for x in m)<=4096+8)
+print('the figures and the memory')
+import pip, bug
+for n,mod,lo,hi in(('Pip',pip,400,600),('Thornbug',bug,250,350)): X=mod.build(); c=sum(len(f['ix'])-2 for f in X.F); ok(f'{n}: triangles',lo<=c<=hi,c); ok(f'{n}: every face hangs on one piece only',all(len({X.B[i] for i in f['ix']})==1 for f in X.F),f'{len(set(X.B))} pieces')
+import art
+from shots import *
+s=Scene(); u=art.usage(s.mem); ok('two picture buffers, all pictures and palettes fit in 1 MB',u['total']<=1<<20,f"{u['total']/1024:.0f} KB of 1024: buffers {u['buffers']/1024:.0f}, {u['count']} pictures {u['pictures']/1024:.0f}, palettes {u['palettes']/1024:.1f}")
+ok('no picture larger than 256 x 256, all with 16 or 256 colours',all(q.w<=256 and q.h<=256 and q.bits in(4,8) and q.colors<=(15 if q.bits==4 else 255) for q in s.mem.T.values()),f"{sum(q.bits==4 for q in s.mem.T.values())} with 16 colours, {sum(q.bits==8 for q in s.mem.T.values())} with 256")
+print('the shots, eight pictures each'); SEC={q['id']:q['secs'] for q in json.load(open(H+'/../plan.json'))['shots']}; L32={(v<<3)|(v>>2) for v in range(32)}; worst=0
+for n,fn in SHOTS.items():
+    T=[];B=[];O=[];Cc=[];fine=True
+    for k in range(8):
+        w=k/7; sec=SEC.get(n,6.); f=fn(s,w,w*sec,sec); T.append(s.st['tris']); B.append(s.st['bytes']); O.append(s.st['px']/76800); Cc.append(len(np.unique(f.reshape(-1,3),axis=0))); fine&=f.shape==(240,320,3) and set(np.unique(f).tolist())<=L32 and s.st['toobig']==0
+    worst=max(worst,max(T)); ok(f'{n}: 320 x 240, 32 steps a colour, under 4,000 triangles',fine and max(T)<4000,f'{min(T)} to {max(T)} triangles, list {max(B)/1024:.0f} KB, every dot painted {max(O):.1f} times, {max(Cc)} colours')
+# the slowed-down painting is the engine's own list, cut off
+f1=SHOTS['painter'](s,.36,.36*8,8.); n1,N=s.count; f2=SHOTS['painter'](s,.599,.599*8,8.); n2,_=s.count; full=SHOTS['painter'](s,.60,.60*8,8.); ok('painter: the cut-off list grows, and whole it is the ordinary picture',n1<n2<=N and np.abs(f2.astype(int)-full).max(-1).astype(bool).mean()<.12,f'{n1} and {n2} of {N}')
+a=SHOTS['swim'](s,.4,2.6,6.5); SHOTS['torch'](s,.2,1,6.); b=SHOTS['swim'](s,.4,2.6,6.5); ok('a picture does not depend on what was drawn before it',(a==b).all())
+if '--full' in sys.argv:
+    q=[json.loads(l) for l in open(sys.argv[sys.argv.index('--full')+1])]; d={}
+    for x in q: d.setdefault(x['shot'],[]).append(x)
+    for n,v in d.items(): ok(f'all {len(v)} pictures of {n}',max(x['tris'] for x in v)<4000 and not any(x['toobig'] for x in v),f"{min(x['tris'] for x in v)} to {max(x['tris'] for x in v)} triangles")
+print('\neverything holds' if not bad else f'\n{bad} FAILED'); sys.exit(bad>0)

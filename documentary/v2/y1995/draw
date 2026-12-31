@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""Draws the shots of 1995.
+  ./draw --plan ../plan.json --shot swim --out ../out/film          every picture of the shot: ../out/film/shots/swim/00000.png ... (what is there already is skipped)
+  ./draw --plan ../plan.json --shot swim --still .1,.5,.9 --out DIR  only stills: DIR/swim-1.png ...
+  without --shot: all shots of 1995 in the plan. --stats FILE: numbers of every picture as json lines.  320 x 240, 4:3, square dots."""
+import argparse, json, os, sys
+os.environ.setdefault('OMP_NUM_THREADS','1'); os.environ.setdefault('OPENBLAS_NUM_THREADS','1')
+H=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,H)
+a=argparse.ArgumentParser(); a.add_argument('--plan',default=H+'/../plan.json'); a.add_argument('--shot'); a.add_argument('--out',required=True); a.add_argument('--still'); a.add_argument('--stats'); a.add_argument('--fps',type=int,default=0); o=a.parse_args()
+P=json.load(open(o.plan)); fps=o.fps or P.get('fps',30)
+from shots import SHOTS, Scene
+from PIL import Image
+todo=[q for q in P['shots'] if (q['id'] in o.shot.split(',') if o.shot else q.get('age')=='1995')]
+if o.shot:                                                                     # a shot that is not in the plan yet gets a length of its own
+    todo+=[dict(id=i,secs=6.) for i in o.shot.split(',') if i not in [q['id'] for q in P['shots']]]
+bad=[q['id'] for q in todo if q['id'] not in SHOTS]; assert not bad and todo,f'unknown shot {bad or o.shot}; there are {", ".join(SHOTS)}'
+S=None; st=open(o.stats,'a') if o.stats else None
+def one(q,u,t,path,n):
+    global S
+    if S is None: S=Scene()
+    f=SHOTS[q['id']](S,u,t,q['secs']); Image.fromarray(f).save(path+'.tmp.png',compress_level=6); os.replace(path+'.tmp.png',path)
+    if st: st.write(json.dumps(dict(shot=q['id'],n=n,**S.st))+'\n')
+for q in todo:
+    if o.still:
+        os.makedirs(o.out,exist_ok=True)
+        for k,u in enumerate(float(x) for x in o.still.split(',')): one(q,u,u*q['secs'],f"{o.out}/{q['id']}-{k+1}.png",k)
+        continue
+    d=f"{o.out}/shots/{q['id']}"; os.makedirs(d,exist_ok=True); n=max(1,round(q['secs']*fps))
+    for k in range(n):
+        p=f'{d}/{k:05d}.png'
+        if not os.path.exists(p): one(q,k/max(1,n-1),k/fps,p,k)
+    print(q['id'],n,'pictures',flush=True)

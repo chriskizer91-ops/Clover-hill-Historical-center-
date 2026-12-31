@@ -1,0 +1,7 @@
+data/
+out/
+build/
+node_modules/
+__pycache__/
+*.mp4
+*.npz

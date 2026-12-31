@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""draw --plan ../plan.json --shot ID --out ../out/film         every picture of a shot, 30 a second, to OUT/shots/ID/00000.png ...
+   draw --plan ../plan.json --shot ID --still .1,.5,.9 --out DIR   only these moments, to DIR/ID-1.png ...
+   Pictures are 320 x 200 with a palette of 256 colours, to be shown 4:3. Those already there are skipped. --fresh draws them all again"""
+import argparse,json,os,sys
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+def main():
+    a=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter); a.add_argument('--plan',default=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../plan.json')); a.add_argument('--shot',required=True); a.add_argument('--out',default='../out/film'); a.add_argument('--still'); a.add_argument('--fresh',action='store_true'); a.add_argument('--log'); o=a.parse_args()
+    from doom import Engine; from shots import SHOTS
+    plan=json.load(open(o.plan)); fps=plan['fps']; todo=[s for s in plan['shots'] if s['id'] in SHOTS and (o.shot=='all' or s['id'] in o.shot.split(','))]
+    if not todo: sys.exit('no such shot of 1993: '+o.shot)
+    for s in todo:
+        n=max(1,round(s['secs']*fps)); e=Engine(); shot=SHOTS[s['id']](e,s['secs']); log=[]
+        if o.still:
+            os.makedirs(o.out,exist_ok=True)
+            for i,k in enumerate(float(x) for x in o.still.split(',')): p,st=shot.frame(k,round(k*n)); e.save(p,'%s/%s-%d.png'%(o.out,s['id'],i+1)); log.append(dict(k=k,**st))
+        else:
+            d=os.path.join(o.out,'shots',s['id']); os.makedirs(d,exist_ok=True)
+            for i in range(n):
+                f='%s/%05d.png'%(d,i)
+                if os.path.exists(f) and not o.fresh: continue
+                p,st=shot.frame(i/n,i); e.save(p,f[:-4]+'.part.png'); os.replace(f[:-4]+'.part.png',f); log.append(dict(i=i,**st))
+        e.close()
+        if o.log: json.dump(log,open(o.log+'-'+s['id']+'.json','w'))
+        if log: print(s['id'],len(log),'pictures; most: ',{k:max(l[k] for l in log) for k in('sprites','wallpieces','planes','clip','holes')})
+if __name__=='__main__': main()

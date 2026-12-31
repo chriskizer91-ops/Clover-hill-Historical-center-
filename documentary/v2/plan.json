@@ -1,0 +1,8 @@
+{"fps":30,"shots":[
+{"id":"dawn","age":"now","secs":9.5},
+{"id":"who93","age":"1993","secs":1.8},{"id":"who95","age":"1995","secs":1.5},{"id":"who02","age":"2002","secs":1.5},{"id":"whoNow","age":"now","secs":1.8},
+{"id":"strips","age":"1993","secs":9},{"id":"cutouts","age":"1993","secs":8},{"id":"eight","age":"1993","secs":7},{"id":"dim","age":"1993","secs":6},
+{"id":"puppet","age":"1995","secs":8.5},{"id":"painter","age":"1995","secs":8},{"id":"swim","age":"1995","secs":6.5},{"id":"torch","age":"1995","secs":6},
+{"id":"drawn","age":"2002","secs":7},{"id":"ink","age":"2002","secs":8},{"id":"sea","age":"2002","secs":6},{"id":"trail","age":"2002","secs":6},
+{"id":"follow","age":"now","secs":6.5},{"id":"noise","age":"now","secs":8},{"id":"blades","age":"now","secs":6},{"id":"tower","age":"now","secs":5},{"id":"hairs","age":"now","secs":5.5},{"id":"paper","age":"now","secs":7.5},{"id":"close","age":"now","secs":13}
+]}
