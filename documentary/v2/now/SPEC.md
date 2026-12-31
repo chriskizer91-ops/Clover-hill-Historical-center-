@@ -58,7 +58,7 @@ Shares of the shot, for the words:
 | `blades` | low through the grass; over a small path at .4; a Thornbug, half hidden, trots off to the left .36 to .58; from .75 the camera lifts and the hill opens |
 | `tower` | sails before the wall 0 to .4; their shadow crosses it 0 to .4 and again .5 to .7; from .6 the camera is close at the edge, stones against the sky |
 | `hairs` | an ear flicks at .34; his eyes come to us .58 to .66 and his head follows by .70; the scarf comes in from .64. The windmill is mirrored in his eyes and nose, best from .7 |
-| `paper` | 0 to .2 over the real forest; .2 to .4 over the edge and down; .4 to 1 round the oak. Its photograph changes at .48, .69, .85 and .985 |
+| `paper` | 0 to .2 over the real forest; .2 to .4 over the edge and down; .4 to 1 round the oak. Its photograph changes at .487, .694 and .853 (pictures 113, 161, 198), a hard change as in the game; from .88 on the camera slows, so that the next change is never reached |
 | `close` | behind Pip, looking out; an ear at .16; backwards and up; a sail comes in at .4, the mill at .5; the whole valley from .75. Upper third at the end: a narrow strip of sky, the sun, pale mountains and hills in haze |
 
 ## Speed and quiet

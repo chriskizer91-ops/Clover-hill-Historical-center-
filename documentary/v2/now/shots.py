@@ -102,7 +102,7 @@ class Film:
         K=[(0,dict(eye=(12.0,50.0,-392),to=(25,37.5,-436))),(.20,dict(eye=(24.0,49.5,-409.5),to=(32.5,34,-444))),(.40,dict(eye=orb(-4,12.2,3.2),to=c+v3(0,-.1,0))),(.52,dict(eye=orb(-30,10.6,1.5),to=c+v3(0,-.1,0)))]
         def at(u):
             if u<.40:return glide(K,u,'eye')
-            q=(u-.40)/.60;return orb(-4-(26/.12*.6)*(q*.55+.45*q*q)*1.18,mixf(12.2,9.6,ease(.38,.66,u)),mixf(3.2,.5,ease(.36,.66,u)))
+            q=(u-.40)/.60;z=max(0.,(q-.80)/.20);q=q*.55+.45*q*q if z==0 else .728+.254*(z-.38*z*z);return orb(-4-(26/.12*.6)*q*1.18,mixf(12.2,9.6,ease(.38,.66,u)),mixf(3.2,.5,ease(.36,.66,u)))
         return dict(eye=at(u),to=glide(K,u,'to') if u<.40 else c+v3(0,-.1,0),vel=(at(u+.004)-at(u-.004 if u>.004 else u))/((.008 if u>.004 else .004)*secs)*(1-ease(.25,.40,u)),fov=48,pip=False,film=dict(ex=.60,con=1.07,tint=(1.05,1.,.93)))
     def shot_close(s,u,t,secs):
         x,z=15.2,-381.7;y=s.V.y(x,z)+.03;s.hour('sunset',sun=aim(170,9),sunc=(10.5,5.2,2.0),sig=.0055,fogk=.10,fogc=(.42,.30,.32));s.sky((150,10,20,0,1,.7),(207,12,24,1,1,.65),(182,16.5,15,2,-1,.4));s.V.S.gaze[:]=[0,0,0,0];hd=.45*math.sin(t*.55+.3);s.P.place((x,y,z),.12,bend(pose('stand',1.+t),head=(hd,.02,.05*hd),**s.flick(t,secs*.16,'R')),0.,t,1.5)

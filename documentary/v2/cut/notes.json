@@ -259,7 +259,8 @@
    [
     0.45,
     "Still a billboard",
-    "2 triangles, 8 photographs"
+    "2 triangles, 8 photographs",
+    {"strip": "cut/pics/oak8.png", "lit": [[0, 0], [113, 7], [161, 6], [198, 5]]}
    ]
   ]
  },

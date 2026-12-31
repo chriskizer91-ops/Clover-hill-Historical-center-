@@ -9,14 +9,14 @@ p=argparse.ArgumentParser(); p.add_argument('film',nargs='?'); p.add_argument('-
 T=json.load(open(F+'/timeline.json')); NOTES=json.load(open(HERE+'/notes.json')); FPS=T['fps']; N=T['frames']; W,H,P=1920,1080,480
 ease=lambda x:(lambda q:q*q*(3-2*q))(min(1.,max(0.,x)))
 # ---- the states of the notebook and the cards
-ST=[]; PAGE={}; CARD=[]; END=[]
+ST=[]; PAGE={}; CARD=[]; LIT={}   # LIT: when a card with a strip of photographs lights the next one
 for q in T['shots']:
     i=q['id']
     if q['age']!='now':
         pg=NOTES['pages'][q['age']]; L=NOTES['shots'].get(i) or [[0,'','']]; PAGE[i]=[]
         for k,(u,h,x,*r) in enumerate(L): n=f'{i}-{k}'; ST.append(dict(name=n,kind='page',year=q['age'],machine=pg['machine'],pic=os.path.join(V2,(r[0] if r else NOTES['pics'].get(i,pg['pic']))),facts=[pg['facts'][z] for z in NOTES['facts'].get(i,range(len(pg['facts'])))],head=h,text=x)); PAGE[i].append((u,n))
     else:
-        for k,(u,h,x,*r) in enumerate(NOTES['cards'].get(i,[])): n=f'{i}-{k}'; ST.append(dict(name=n,kind='card',head=h,text=x)); L=NOTES['cards'][i]; t0=(q['at']/FPS)+u*q['secs']; t1=(q['at']/FPS)+(L[k+1][0]*q['secs']-.25 if k+1<len(L) else q['secs']-.25); t1=(q['at']/FPS)+r[0]*q['secs'] if r else t1; CARD.append((n,t0,min(t1,t0+7.)))
+        for k,(u,h,x,*r) in enumerate(NOTES['cards'].get(i,[])): n=f'{i}-{k}'; z=r.pop() if r and isinstance(r[-1],dict) else None; ST+=[dict(name=n+(f'-{y}' if y else ''),kind='card',head=h,text=x,**(dict(strip=os.path.join(V2,z['strip']),lit=v) if z else {})) for y,(_,v) in enumerate(z['lit'] if z else [(0,0)])]; LIT[n]=[(q['at']+w)/FPS for w,_ in z['lit'][1:]] if z else []; L=NOTES['cards'][i]; t0=(q['at']/FPS)+u*q['secs']; t1=(q['at']/FPS)+(L[k+1][0]*q['secs']-.25 if k+1<len(L) else q['secs']-.25); t1=(q['at']/FPS)+r[0]*q['secs'] if r else t1; CARD.append((n,t0,min(t1,t0+7.)))
 say={l['id']:l for l in T['lines']}; d,c=NOTES['ends']['dawn'],NOTES['ends']['close']; first,last=T['lines'][0],T['lines'][-1]
 ST+=[dict(name='title',kind='title',head=d[0],text=d[1]),dict(name='end',kind='end',head=c[0],text=c[1],small=c[2])]; CARD+=[('title',.9,first['at']+first['seconds']*.45),('end',last['at']+last['seconds']+.7,T['seconds']-.6)]
 work=F+'/pages'; os.makedirs(work,exist_ok=True); json.dump(ST,open(work+'/states.json','w'))
@@ -57,7 +57,7 @@ def paint(k):
         if q['id']=='close' and s<.6: b=T['shots'][T['shots'].index(q)-1]; f=ease(s/.6); x=np.asarray(seen(b,b['n']-1).resize((W,H)),np.float32)*(1-f)+x*f
     for n,t0,t1 in CARD:
         if t0<=t<t1:
-            c=pic(n); f=ease((t-t0)/(.7 if n in('title','end') else .3))*ease((t1-t)/(.6 if n in('title','end') else .3)); ys=np.where(c[:,:,3].any(1))[0]; xs=np.where(c[:,:,3].any(0))[0]; b=np.s_[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]; al=c[b][:,:,3:]/255*f; x[b]=x[b]*(1-al)+c[b][:,:,:3]*al
+            y=sum(t>=w-1e-6 for w in LIT.get(n,[])); c=pic(n+(f'-{y}' if y else '')); f=ease((t-t0)/(.7 if n in('title','end') else .3))*ease((t1-t)/(.6 if n in('title','end') else .3)); ys=np.where(c[:,:,3].any(1))[0]; xs=np.where(c[:,:,3].any(0))[0]; b=np.s_[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1]; al=c[b][:,:,3:]/255*f; x[b]=x[b]*(1-al)+c[b][:,:,:3]*al
     x=x*ease(t/1.0)*ease((T['seconds']-t-.10)/1.5); im=Image.fromarray(x.clip(0,255).astype(np.uint8))
     return im if a.height==H else im.resize((a.height*16//9,a.height),Image.LANCZOS)
 def raw(k): return paint(k).tobytes()
