@@ -22,6 +22,7 @@ Every action has its own sound for each era (chiptune, crunchy PS1, bouncy GameC
 | Folder | What it holds |
 |---|---|
 | `game/` | The playable game: `index.html` plus `assets/` (his 85 pictures, shrunk to game size, and `assets/sw/`, textures cut from his art and Pip's model files) |
+| `models/` | Pip, the Thornbug, the windmill and the rocks as ordinary 3D files (GLB) with colours, skeletons and movements inside, for Blender or other games |
 | `art/originals/` | His full-size original pictures, in the groups he made them |
 | `art/reference/` | Reference pictures, such as the triangle-Pip look for zone 3 |
 | `docs/screens/` | Before-and-after pictures, maps and postcards from each pass |
