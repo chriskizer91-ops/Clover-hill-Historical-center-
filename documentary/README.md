@@ -1,5 +1,7 @@
 # The Clover Hill documentary
 
+**The newer film (3:07) is in [`v2/`](v2/README.md)**: the same valley drawn by four machines of its own, each true to its age. What follows is the first one.
+
 *Clover Hill: a natural history of game worlds.* A two-minute nature documentary, filmed inside the game, that follows Pip through four ages of video games. Every picture comes out of the game itself; the game's own files are never changed for it.
 
 ## Where it stands

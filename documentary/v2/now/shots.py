@@ -101,7 +101,7 @@ class Film:
         orb=lambda a,r,h:c+v3(math.sin(math.radians(a))*r,h,math.cos(math.radians(a))*r)
         K=[(0,dict(eye=(12.0,50.0,-392),to=(25,37.5,-436))),(.20,dict(eye=(24.0,49.5,-409.5),to=(32.5,34,-444))),(.40,dict(eye=orb(-4,12.2,3.2),to=c+v3(0,-.1,0))),(.52,dict(eye=orb(-30,10.6,1.5),to=c+v3(0,-.1,0)))]
         def at(u):
-            if u<.40:return glide(K,u,'eye')
+            if u<.40:return glide(K,u,'eye')+v3(-1.8,.3,-.63)*float(ease(.15,.24,u)*(1-ease(.29,.39,u)))      # a bend to the left, past a pine that would whip across the lens
             q=(u-.40)/.60;z=max(0.,(q-.80)/.20);q=q*.55+.45*q*q if z==0 else .728+.254*(z-.38*z*z);return orb(-4-(26/.12*.6)*q*1.18,mixf(12.2,9.6,ease(.38,.66,u)),mixf(3.2,.5,ease(.36,.66,u)))
         return dict(eye=at(u),to=glide(K,u,'to') if u<.40 else c+v3(0,-.1,0),vel=(at(u+.004)-at(u-.004 if u>.004 else u))/((.008 if u>.004 else .004)*secs)*(1-ease(.25,.40,u)),fov=48,pip=False,film=dict(ex=.60,con=1.07,tint=(1.05,1.,.93)))
     def shot_close(s,u,t,secs):
