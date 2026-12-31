@@ -57,3 +57,12 @@ class Memory:
         s.T[name]=Tex(name=name,tp=tp,clut=clut,u=u,v=v,w=w,h=h,mean=mean,bits=bits,fades=fades,two=two,colors=len(np.unique(idx[op])) if op.any() else 0,img=np.dstack([(np.vstack([[0,0,0],C])[idx]).astype(np.uint8),(idx>0).astype(np.uint8)*255])); return s.T[name]
     def keep_eyes(s,row):                                                      # the strip with his open eyes has a second place, for after a blink
         p=s.T['pip']; s.rects.append((608,128,32,20,'eyes',8)); s.T['eyes']=Tex(**{**p.__dict__,'name':'eyes','u':64,'v':128,'w':64,'h':20,'img':p.img[row:row+20,:64]})
+    def far_eyes(s,row):                                                       # a third strip: two plain dark eyes with one light each, for when he is small and every dot counts
+        p=s.T['pip']; raw=VRAM[0:128,576:640].astype(int); I=np.empty((128,128),int); I[:,0::2]=raw&255; I[:,1::2]=raw>>8; first={}
+        for k,c in zip(I.ravel(),p.img[...,:3].reshape(-1,3)): first.setdefault(int(k),c)
+        first.pop(0,None); K=np.array(list(first)); C=np.array([first[k] for k in K]).astype(float); near=lambda c: int(K[((C-np.array(c,float))**2).sum(1).argmin()])
+        q=I[54:74,:64].copy(); skin=I[54:74,:64]; y,x=np.mgrid[0:20,0:64]
+        for sg in(-1,1):
+            cx=31.5+sg*13.6; e=((x-cx)/7.6)**2+((y-9.6)/9.4)**2<1; q[e]=np.where(y[e]<14,near((243,126,34)),near((252,230,202)))
+            q[((x-cx)/5.4)**2+((y-9.4)/7.6)**2<1]=near((36,20,18)); q[((x-cx+1.6)/2.3)**2+((y-6.2)/2.4)**2<1]=near((255,255,255))
+        s.rects.append((608,148,32,20,'far eyes',8)); s.T['far eyes']=Tex(**{**p.__dict__,'name':'far eyes','u':64,'v':148,'w':64,'h':20,'img':np.dstack([np.vectorize(lambda k:first[k][0])(q),np.vectorize(lambda k:first[k][1])(q),np.vectorize(lambda k:first[k][2])(q),q*0+255]).astype(np.uint8)}); VRAM[148:168,608:640]=(q[:,0::2]|(q[:,1::2]<<8)).astype(np.uint16)

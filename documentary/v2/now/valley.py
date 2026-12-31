@@ -118,7 +118,7 @@ def petals():
     F+=[(k,k+1+(j+1)%8,k+1+j) for j in range(8)];return np.array(P,f4),np.array(F,np.uint32),np.array(N,f4),np.array(C,f4)
 class Valley(Hill):
     def __init__(s,threads=3,verbose=True):
-        super().__init__(threads);t0=time.time();say=lambda *a:verbose and print(*a,f'{time.time()-t0:.0f}s',flush=True);s.d=Data();s.count={};s.paint();s.trees();say('trees');s.photos();say('tree photographs');s.ground();say('ground');s.stones();say('stones');s.mill();say('windmill');s.old();say('bridge, ruins, logs');s.water();s.meadow();say('meadow');s.under();say('undergrowth');s.sky();s.commit();say('ready')
+        super().__init__(threads);t0=time.time();say=lambda *a:verbose and print(*a,f'{time.time()-t0:.0f}s',flush=True);s.d=Data();s.count={};s.paint();s.trees();say('trees');s.photos();say('tree photographs');s.ground();say('ground');s.stones();say('stones');s.mill();say('windmill');s.old();say('bridge, ruins, logs');s.water();s.meadow();s.bankgrass();say('meadow');s.under();say('undergrowth');s.sky();s.commit();say('ready')
     # ---- his paintings
     def paint(s):
         T=s.tex;g=rgb(ART+'06-Ground-Textures/tex_grass.png').astype(f4);g=np.stack([g[...,0]*.74+10,g[...,1]*.76,g[...,2]+g[...,1]*.13],-1);s.tg=T(np.clip(g,0,255));d=rgb(ART+'06-Ground-Textures/tex_dirt.png').astype(f4);s.dirt=d/255;d=np.stack([d[...,0]*.8,d[...,1]*.82+6,d[...,2]*.9+d[...,0]*.1],-1);T(np.clip(d,0,255));s.cliff=rgb(ART+'06-Ground-Textures/tex_cliff.png').astype(f4)/255;T(s.cliff*255);T(rgb(ART+'06-Ground-Textures/tex_creekbank.png'))
@@ -284,7 +284,16 @@ class Valley(Hill):
             for j in range(nd):
                 a=j*2*math.pi/nd
                 for k in range(nb):off=np.array([math.cos(a),0,math.sin(a)])*k*step;P2=P+off*(P[:,1:2]**2);b=s.blas([s.mesh(mg,P2,Fc,N,C,U)]);b0=b if b0 is None else b0
-        M=m34(s.d['grass.M']);c=s.d['grass.col'];n=len(M);rg=np.random.default_rng(8);x,z=M[:,9],M[:,11];tone=(vnoise(x/6.3,z/6.3)-.5);dry=sst(.62,.85,vnoise(x/11+4,z/11));cc=c*np.stack([1.06+.35*tone+.30*dry,1.0+.10*tone+.02*dry,1.0-.1*tone],1);s.gB=s.group();base=np.concatenate([M,rg.integers(0,shapes,n)[:,None],np.full((n,1),.15)],1);s.gdef=(b0,shapes,nd,nb,step);s.grassb,s.grasst=base,np.concatenate([cc,rg.random((n,1))],1);D.hill_meadow(s.w,s.gB,n,p(f32(base)),p(f32(s.grasst)),b0,shapes,nd,nb,F(step));s.count['blades']=n*14;s.count['blade triangles']=len(Fc)//14;s.gB2=None;s.near=s.mesh(mg,np.zeros((3,3)),[[0,1,2]],np.ones((3,3)),np.ones((3,3)),np.zeros((3,2)));s.nearbl=s.blas([s.near]);s.gN=s.group();s.nearR=14.
+        M=m34(s.d['grass.M']);c=s.d['grass.col'];n=len(M);rg=np.random.default_rng(8);x,z=M[:,9],M[:,11];tone=(vnoise(x/6.3,z/6.3)-.5);dry=sst(.62,.85,vnoise(x/11+4,z/11));cc=c*np.stack([1.06+.35*tone+.30*dry,1.0+.10*tone+.02*dry,1.0-.1*tone],1);s.gB=s.group();base=np.concatenate([M,rg.integers(0,shapes,n)[:,None],np.full((n,1),.15)],1);s.gdef=(b0,shapes,nd,nb,step);s.grassb,s.grasst=base,np.concatenate([cc,rg.random((n,1))],1);D.hill_meadow(s.w,s.gB,n,p(f32(base)),p(f32(s.grasst)),b0,shapes,nd,nb,F(step));s.count['blades']=n*14;s.count['blade triangles']=len(Fc)//14;s.gB2=s.gB3=None;s.near=s.mesh(mg,np.zeros((3,3)),[[0,1,2]],np.ones((3,3)),np.ones((3,3)),np.zeros((3,2)));s.nearbl=s.blas([s.near]);s.gN=s.group();s.nearR=14.
+    def bankgrass(s,n=150000,seed=21):
+        """the steep banks of the mill's hill, where the game has none: clumps wherever the next one is far, off the path, off the stones; coloured like their neighbours"""
+        from scipy.spatial import cKDTree;L=s.L;rg=np.random.default_rng(seed);x=rg.uniform(-32,44,n);v=rg.uniform(62,124,n);at=lambda a:ndi.map_coordinates(np.asarray(a,float),[(v-L['V0'])/L['ST'],(x-L['X0'])/L['ST']],order=1,mode='nearest');spl=s.d['ground.spl'];B=s.grassb;q=np.stack([B[:,9],G4-B[:,11]],1);T=cKDTree(q);d,i=T.query(np.stack([x,v],1));hm=s.hv(x,v);far=lambda k,r:np.hypot(x-k[0],v-k[1])>r
+        k=(d>.26)&(d<9)&(at(s.DP)>1.15)&(at(spl[...,0])<.55)&(at(spl[...,2])<.3)&(hm>float(s.hv(0.,66.)));k&=far((s.mp[0],G4-s.mp[2]-1),8.4);x,v,i,d=x[k],v[k],i[k],d[k]
+        # not closer to each other than the meadow is
+        o=np.ones(len(x),bool);tr=cKDTree(np.stack([x,v],1))
+        for a_,b_ in tr.query_pairs(.17):
+            if o[a_] and o[b_]:o[b_]=False
+        x,v,i=x[o],v[o],i[o];m=len(x);y=s.hv(x,v);sc=rg.uniform(.85,1.35,m);hh=rg.uniform(.30,.48,m)*(.75+.5*vnoise(x/4+1,v/4+8));M=np.stack([place((a_,b_-.04,G4-c_),d_,(e_,f_,e_),*rg.uniform(-.14,.14,2)) for a_,b_,c_,d_,e_,f_ in zip(x,y,v,rg.random(m)*6.3,sc,hh)]);c=s.grasst[i,:3]*rg.uniform(.86,1.10,m)[:,None];b0,sh,nd,nb,st=s.gdef;s.gB3=s.group();D.hill_meadow(s.w,s.gB3,m,p(f32(np.concatenate([M,rg.integers(0,sh,m)[:,None],np.full((m,1),.15)],1))),p(f32(np.concatenate([c,rg.random((m,1))],1))),b0,sh,nd,nb,F(st));s.count['bank clumps']=m
     def moregrass(s,x,v,n,r,seed=5,keep=None):
         """grass outside the cliffs, where the game has none: round (x,v), n clumps"""
         rg=np.random.default_rng(seed);a=rg.random(n)*6.2832;q=r*rg.random(n)**.62;X=x+np.cos(a)*q;Vv=v+np.sin(a)*q;k=(np.abs(X)>75)|(Vv>150)
@@ -343,20 +352,21 @@ class Valley(Hill):
         rg=np.random.default_rng(seed);t=(1+5**.5)/2;v=nrm(np.array([(-1,t,0),(1,t,0),(-1,-t,0),(1,-t,0),(0,-1,t),(0,1,t),(0,-1,-t),(0,1,-t),(t,0,-1),(t,0,1),(-t,0,-1),(-t,0,1)],float));fc=[(0,11,5),(0,5,1),(0,1,7),(0,7,10),(0,10,11),(1,5,9),(5,11,4),(11,10,2),(10,7,6),(7,1,8),(3,9,4),(3,4,2),(3,2,6),(3,6,8),(3,8,9),(4,9,5),(2,4,11),(6,2,10),(8,6,7),(9,8,1)]
         if not hasattr(s,'gO'):s.gO=s.group()
         b=s.blas([s.mesh(s.mat(GLOW,col=col,x=(glow,0,0,0)) if glow else s.mat(SEED,col=col,rough=.9,spec=.0),v,fc,v)]);s.mot=dict(lo=np.array(lo,float),hi=np.array(hi,float),p=rg.random((n,3)),s=rg.uniform(*size,n)*np.where(rg.random(n)<.85,.6,1),ph=rg.random((n,3))*6.28,b=b,up=rg.uniform(.4,1.,n))
-    def drift(s,t,rise=.02):
+    def drift(s,t,rise=.02,eye=None):
         if getattr(s,'mot',None) is None:
             if hasattr(s,'gO'):s.crowd(s.gO,[place((0,-3000,0))]*2,[0,0])
             return
-        m=s.mot;w=m['hi']-m['lo'];q=m['p']*w+np.array([.16,0,.075])*t+m['up'][:,None]*np.array([0,rise,0])*t+np.sin(t*np.array([.9,.7,.8])+m['ph'])*np.array([.10,.06,.10]);q=m['lo']+np.mod(q,w);M=np.zeros((len(q),12),f4);M[:,0]=M[:,4]=M[:,8]=m['s'];M[:,9:]=q;s.crowd(s.gO,M,np.full(len(q),m['b']))
+        m=s.mot;w=m['hi']-m['lo'];q=m['p']*w+np.array([.16,0,.075])*t+m['up'][:,None]*np.array([0,rise,0])*t+np.sin(t*np.array([.9,.7,.8])+m['ph'])*np.array([.10,.06,.10]);q=m['lo']+np.mod(q,w);M=np.zeros((len(q),12),f4);k=m['s'] if eye is None else m['s']*sst(140,230,np.linalg.norm(q-np.asarray(eye,float),axis=1)/m['s']);M[:,0]=M[:,4]=M[:,8]=k;M[:,9:]=q;s.crowd(s.gO,M,np.full(len(q),m['b']))
     # ---- one moment
     def moment(s,t,cam,sail=0.,wind=1.,press=None):
         S=s.S;S.time=t;s.crowd(s.gN,[place(),place((0,-3000,0))],[s.nearbl]*2);s.clumps=D.hill_wind(s.w,s.gB,F(t),F(wind),p(f32(cam[:3])),F(s.nearR),s.near if s.nearR>0 else -1,s.nearbl,p(f32(press if press is not None else (0,0,-1))));s.crowd(s.gN,[place(),place((0,-3000,0))],[s.nearbl]*2)
-        if s.gB2 is not None:D.hill_wind(s.w,s.gB2,F(t),F(wind),None,F(0),-1,-1,None)
+        for g in(s.gB2,s.gB3):
+            if g is not None:D.hill_wind(s.w,g,F(t),F(wind),None,F(0),-1,-1,None)
         g=lambda x,z:np.sin(x*.21+z*.13-t*1.4)*.6+np.sin(-x*.37+z*.52+t*2.1)*.28+np.sin(x*1.9+z*2.3+t*3.7)*.1
         # trees lean as a whole, the higher the further (the game: height squared times .0034)
         M=s.TM.copy();a=(g(M[:,9],M[:,11])+.35)*.0034*wind;hh=np.array([q['h'] for q in s.tree])[np.searchsorted([q['bl'] for q in s.tree],s.Tix)]*M[:,4];lean=a*hh*.8;M[:,3]+=.85*lean*M[:,4];M[:,5]+=.4*lean*M[:,4];s.crowd(s.gT,M,s.Tix,s.Tt)
         M=s.UM.copy();a=(g(M[:,9],M[:,11])+.35)*s.wk*wind;M[:,3]+=.85*a*M[:,4]**2*.8;M[:,5]+=.4*a*M[:,4]**2*.8;s.crowd(s.gU,M,s.Uix,s.Ut)
-        s.drift(t)
+        s.drift(t,eye=cam[:3])
         # sails
         hub=s.mp+np.array([0,7,3.45]);A=[];ix=[];an=sail+t*.8
         for i in range(4):

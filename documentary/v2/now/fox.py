@@ -26,7 +26,7 @@ class Toon:
     def __init__(s,V):
         s.V=V;f=HERE+'/../shared/data/pip02.npz'
         if not os.path.exists(f):import subprocess;subprocess.run([sys.executable,HERE+'/../y2002/build_pip.py'],check=True)
-        s.d=d=np.load(f);K=1.75;t=V.tex(d['tex']);s.k=[(V.mesh(V.mat(TOON,map=t,x=(K,0,0,0)),d['pos'],d['tri'],d['nrm'],None,d['uv']),d['pos'],d['nrm'],d['bone'],d['weight'])];ik=d['pos']+d['inkn']*d['inkw'][:,None];s.k.append((V.mesh(V.mat(INK),ik,d['tri'],d['nrm']),ik,d['nrm'],d['bone'],d['weight']))
+        s.d=d=np.load(f);K=.50;t=V.tex(d['tex']);s.k=[(V.mesh(V.mat(TOON,map=t,x=(K,0,0,0)),d['pos'],d['tri'],d['nrm'],None,d['uv']),d['pos'],d['nrm'],d['bone'],d['weight'])];ik=d['pos']+d['inkn']*d['inkw'][:,None];s.k.append((V.mesh(V.mat(INK),ik,d['tri'],d['nrm']),ik,d['nrm'],d['bone'],d['weight']))
         for n,q in(('eyes',0),('brows',0),('mouths',0)):P=d[f'face_{n}_pos']+d[f'face_{n}_nrm']*.004;b=np.full((len(P),4),4,np.uint8);w=np.zeros((len(P),4),f4);w[:,0]=1;s.k.append((V.mesh(V.mat(23,map=V.tex(d['face_'+n][q]),x=(K,0,0,0)),P,d[f'face_{n}_tri'],d[f'face_{n}_nrm'],None,d[f'face_{n}_uv']),P,d[f'face_{n}_nrm'],b,w))
         th,ph=np.meshgrid(np.linspace(0,2*np.pi,97),np.linspace(0,2*np.pi,13));q=np.stack([np.cos(th)*(1+.011*np.cos(ph)),.011*np.sin(ph),np.sin(th)*(1+.011*np.cos(ph))],-1);j,i=np.meshgrid(np.arange(12),np.arange(96),indexing='ij');a=(j*97+i).ravel();s.gR=V.group();s.br=V.blas([V.mesh(V.mat(GLOW,col=(1.,.60,.20),x=(11,0,0,0)),q.reshape(-1,3),np.concatenate([np.stack([a,a+1,a+97],1),np.stack([a+1,a+98,a+97],1)]))]);s.bl=V.blas([k[0] for k in s.k],2);s.g=V.group();s.hide()
     def hide(s):V=s.V;S=V.S;S.pad[0]=0;S.mist[3]=0;[V.crowd(g,[place((0,-3000,0))]*2,[b]*2) for g,b in((s.g,s.bl),(s.gR,s.br))]
@@ -49,17 +49,19 @@ class Pip:
         me=V.mat(EYE,rough=.10,spec=.04,coat=1.);ml=V.mat(LID,col=(.80,.225,.030),rough=.8,spec=.03);s.eye=[];s.lid=[];s.K,s.L=33,41
         for sd in(-1,1):
             E,EN,EU,ET=s.dome(sd,0,1.,None);s.eye.append(V.mesh(me,E,ET,EN,None,EU));E,EN,EU,ET=s.dome(sd,.0,1.075,.2);s.lid.append(V.mesh(ml,E,ET,EN,None,EU))
+        mr=V.mat(PLAIN,col=(1,1,1),rough=.85,spec=.03);s.rim=[]
+        for sd in(-1,1):E,EN,EC,ET=s.collar(sd);s.rim.append(V.mesh(mr,E,ET,EN,EC))
         th,ph=np.meshgrid(np.linspace(0,2*np.pi,41),np.linspace(0,np.pi,25));q=np.stack([np.sin(ph)*np.cos(th),np.cos(ph),np.sin(ph)*np.sin(th)],-1);wide=1+.22*q[...,1:2]*np.array([1,0,0]);Pn=q*np.array([.0325,.0225,.0215])*wide+np.array([0,.9225,.2415]);j,i=np.meshgrid(np.arange(24),np.arange(40),indexing='ij');a_=(j*41+i).ravel();Tn=np.concatenate([np.stack([a_,a_+1,a_+41],1),np.stack([a_+1,a_+42,a_+41],1)]);s.nose0=(f4(Pn.reshape(-1,3)),f4(nrm(q/np.array([.0325,.0225,.0215])).reshape(-1,3)));s.nose=V.mesh(V.mat(PLAIN,col=(.050,.019,.012),rough=.30,spec=.05,coat=.75),s.nose0[0],Tn,s.nose0[1])
         x=np.linspace(-1,1,34);mx,my,mz=x*.060,.8400+.0285*np.abs(x)**2.1,0*x;tr=cKDTree(P[:,:2][(P[:,2]>.12)&(P[:,1]>.8)&(P[:,1]<.92)]);mz=P[(P[:,2]>.12)&(P[:,1]>.8)&(P[:,1]<.92)][tr.query(np.stack([mx,my],1),k=6)[1]][:,:,2].mean(1);mz=np.polyval(np.polyfit(x,mz,4),x)+.0058;t8=np.linspace(0,2*np.pi,13);rr=.0036*(1-np.abs(x)**6*.55);Pm=np.stack([mx[:,None]+0*t8,my[:,None]+rr[:,None]*np.cos(t8),mz[:,None]+rr[:,None]*np.sin(t8)],-1);Nm=np.stack([0*t8+0*mx[:,None],0*mx[:,None]+np.cos(t8),0*mx[:,None]+np.sin(t8)],-1);j,i=np.meshgrid(np.arange(33),np.arange(12),indexing='ij');a_=(j*13+i).ravel();s.mouth0=(f4(Pm.reshape(-1,3)),f4(Nm.reshape(-1,3)));s.mouth=V.mesh(V.mat(PLAIN,col=(.055,.022,.014),rough=.8),s.mouth0[0],np.concatenate([np.stack([a_,a_+1,a_+13],1),np.stack([a_+1,a_+14,a_+13],1)]),s.mouth0[1])
-        s.M=pose('stand',0.);s.place((0,0,0),0);s.bl=V.blas([s.body,s.hair,s.yarn,s.nose,s.mouth]+s.eye+s.lid,3);s.g=V.group();V.crowd(s.g,[place(),place((0,-3000,0))],[s.bl]*2);V.count['hairs']=s.nh;V.count['yarn strands']=s.ny
+        s.M=pose('stand',0.);s.place((0,0,0),0);s.bl=V.blas([s.body,s.hair,s.yarn,s.nose,s.mouth]+s.eye+s.lid+s.rim,3);s.g=V.group();V.crowd(s.g,[place(),place((0,-3000,0))],[s.bl]*2);V.count['hairs']=s.nh;V.count['yarn strands']=s.ny
     def weld(s,P):
         """corners that lie on the same spot must bend the same way, or his skin would tear open at the seams"""
         k=np.round(P*2500).astype(np.int64);_,inv=np.unique(k,axis=0,return_inverse=True);inv=inv.ravel();n=inv.max()+1;W=np.zeros((n,24));np.add.at(W,(np.repeat(inv,4),A['pip_bone'].ravel().astype(int)),A['pip_weight'].ravel());W/=W.sum(1,keepdims=True);s.W=W[inv].astype(f4);Nn=np.zeros((n,3));np.add.at(Nn,inv,A['pip_nrm']);same=(nrm(Nn)[inv]*A['pip_nrm']).sum(1)>.55;s.N0=np.where(same[:,None],nrm(Nn)[inv],A['pip_nrm']).astype(f4)
     def skin(s,M):m=np.einsum('nk,kij->nij',s.W,M);return np.einsum('nij,nj->ni',m[:,:,:3],s.P0)+m[:,:,3],nrm(np.einsum('nij,nj->ni',m[:,:,:3],s.N0))
-    EY=dict(c=np.array([.1455,.935,.1890]),a=.0565,b=.0795,d=.0345,n=nrm(np.array([.375,.035,.93])))
+    EY=dict(c=np.array([.1455,.935,.1890]),a=.0565,b=.0795,d=.0310,n=nrm(np.array([.375,.035,.93])))
     def repaint(s,c,o,U):
         """the painted eyes of the light model make room for real ones: the skin under them is pressed in and painted like the fur around it, with his dark rim"""
-        P=s.P0;ey=s.eyecoord(P);sd=np.where(P[:,0]>0,1,-1)[:,None];P-=np.array([.375,.035,.93])*np.c_[sd,sd*0+1,sd*0+1]*(.030*sst(1.00,.82,ey))[:,None];
+        P=s.P0;ey=s.eyecoord(P);sd=np.where(P[:,0]>0,1,-1)[:,None];P-=np.array([.375,.035,.93])*np.c_[sd,sd*0+1,sd*0+1]*(.034*sst(1.06,.90,ey))[:,None];
         # his old nose goes: the skin runs on smoothly under the new one
         nd=np.hypot(P[:,0]/.050,(P[:,1]-.910)/.042);B=lambda x,y:np.stack([x*0+1,y,y*y,x*x,x*x*y,x**4,y**3,x*0],1);fr=(P[:,2]>.10)&(np.abs(P[:,0])<.30)&(P[:,1]>.80)&(P[:,1]<1.06)&(ey>1.25);rg_=fr&(nd>1.25)&(nd<3.2);yy=lambda q:q[:,1]-.93;co=np.linalg.lstsq(B(P[rg_,0],yy(P[rg_])),P[rg_,2],rcond=1e-8)[0];m_=(nd<1.35)&(P[:,2]>.15);X_=P[m_];fz=B(X_[:,0],yy(X_))@co;k_=sst(1.35,1.05,nd[m_]);P[m_,2]=X_[:,2]*(1-k_)+np.minimum(X_[:,2],fz)*k_;h_=1e-3;gx=(B(X_[:,0]+h_,yy(X_))-B(X_[:,0]-h_,yy(X_)))@co/(2*h_);gy=(B(X_[:,0],yy(X_)+h_)-B(X_[:,0],yy(X_)-h_))@co/(2*h_);s.N0[m_]=nrm(s.N0[m_]*(1-k_[:,None])+nrm(np.stack([-gx,-gy,gx*0+1],1))*k_[:,None])
         T=A['pip_tri'];Q=A['pip_pos'];H,W=c.shape[:2];near=np.where(((s.eyecoord(Q)[T].min(1)<1.6)|(np.hypot(Q[T][:,:,0]/.12,(Q[T][:,:,1]-.885)/.09).min(1)<1))&(Q[T][:,:,1].mean(1)>.78)&(Q[T][:,:,2].mean(1)>.08))[0]
@@ -68,7 +70,7 @@ class Pip:
             if x1<x0 or y1<y0:continue
             X,Y=np.meshgrid(np.arange(x0,x1+1)+.5,np.arange(y0,y1+1)+.5);d=(q[1,0]-q[0,0])*(q[2,1]-q[0,1])-(q[2,0]-q[0,0])*(q[1,1]-q[0,1])
             if abs(d)<1e-9:continue
-            b1=((X-q[0,0])*(q[2,1]-q[0,1])-(q[2,0]-q[0,0])*(Y-q[0,1]))/d;b2=((q[1,0]-q[0,0])*(Y-q[0,1])-(X-q[0,0])*(q[1,1]-q[0,1]))/d;b0=1-b1-b2;m=(b0>-.2)&(b1>-.2)&(b2>-.2);pt=b0[...,None]*Q[T[t,0]]+b1[...,None]*Q[T[t,1]]+b2[...,None]*Q[T[t,2]];e=s.eyecoord(pt.reshape(-1,3)).reshape(X.shape);k=sst(1.45,1.22,e)*m;line=sst(.925,.909,pt[...,1]+np.abs(pt[...,0])*.15)[...,None];fur=np.array([236,122,40])*(1-line)+np.array([250,226,196])*line;rim=sst(1.085,1.03,e)[...,None];mz=np.hypot(pt[...,0]/.105,(pt[...,1]-.885)/.078);k=np.maximum(k,sst(1.05,.9,mz)*m*(pt[...,2]>.1));fur=np.array([236,122,40])*(1-line)+np.array([250,226,196])*line;fur=fur*(1-rim)+np.array([44,24,16])*rim;R=c[y0:y1+1,x0:x1+1,:3];R[:]=(R*(1-k[...,None])+fur*k[...,None]).astype(np.uint8);G=o[y0:y1+1,x0:x1+1];G[...,1]=np.where(k>.2,200,G[...,1]);G[...,2]=np.where(k>.2,0,G[...,2])
+            b1=((X-q[0,0])*(q[2,1]-q[0,1])-(q[2,0]-q[0,0])*(Y-q[0,1]))/d;b2=((q[1,0]-q[0,0])*(Y-q[0,1])-(X-q[0,0])*(q[1,1]-q[0,1]))/d;b0=1-b1-b2;m=(b0>-.2)&(b1>-.2)&(b2>-.2);pt=b0[...,None]*Q[T[t,0]]+b1[...,None]*Q[T[t,1]]+b2[...,None]*Q[T[t,2]];e=s.eyecoord(pt.reshape(-1,3)).reshape(X.shape);k=sst(1.45,1.22,e)*m;line=sst(.925,.909,pt[...,1]+np.abs(pt[...,0])*.15)[...,None];fur=np.array([236,122,40])*(1-line)+np.array([250,226,196])*line;rim=sst(.80,.70,e)[...,None];mz=np.hypot(pt[...,0]/.105,(pt[...,1]-.885)/.078);k=np.maximum(k,sst(1.05,.9,mz)*m*(pt[...,2]>.1));fur=np.array([236,122,40])*(1-line)+np.array([250,226,196])*line;fur=fur*(1-rim)+np.array([44,24,16])*rim;R=c[y0:y1+1,x0:x1+1,:3];R[:]=(R*(1-k[...,None])+fur*k[...,None]).astype(np.uint8);G=o[y0:y1+1,x0:x1+1];G[...,1]=np.where(k>.2,200,G[...,1]);G[...,2]=np.where(k>.2,0,G[...,2])
     def dome(s,sd,lid,k,edge):
         """edge None: the ball. else a lid that has come down so far (0..1)"""
         e=s.EY;c=e['c']*[sd,1,1];z=e['n']*[sd,1,1];x=nrm(np.cross([0,1,0],z));y=np.cross(z,x);K,L=s.K,s.L
@@ -76,6 +78,10 @@ class Pip:
         else:
             a=np.linspace(0,np.pi,L)[None];t1=np.pi*.5+.02;t0=mixf(np.pi*.5,-np.pi*.42,edge);t=np.linspace(0,1,K)[:,None];el=t1+(t0-t1)*t;q=np.stack([np.cos(a)*np.ones_like(t),np.sin(a)*np.sin(el),np.sin(a)*np.cos(el)],-1);U=np.stack([np.cos(a)*np.ones_like(t),t*np.ones_like(a)],-1)
         P=c+(x*q[...,:1]*e['a']+y*q[...,1:2]*e['b']+z*q[...,2:]*e['d'])*k;N=nrm(x*q[...,:1]/e['a']+y*q[...,1:2]/e['b']+z*q[...,2:]/e['d']);j,i=np.meshgrid(np.arange(K-1),np.arange(L-1),indexing='ij');a_=(j*L+i).ravel();T=np.concatenate([np.stack([a_,a_+1,a_+L],1),np.stack([a_+1,a_+L+1,a_+L],1)]);return P.reshape(-1,3).astype(f4),N.reshape(-1,3).astype(f4),U.reshape(-1,2).astype(f4),T
+    def collar(s,sd):
+        """the rim of an eye: a dark edge at the ball, then fur colour, running back into his head so that no gap shows from any side"""
+        e=s.EY;c=e['c']*[sd,1,1];z=e['n']*[sd,1,1];x=nrm(np.cross([0,1,0],z));y=np.cross(z,x);r=np.array([.95,.985,1.015,1.04,1.06,1.10,1.17,1.28]);h=np.array([-.004,.0020,.0038,.0030,.0,-.010,-.026,-.052]);dark=np.array([1,1,1,.7,.15,0,0,0]);L=81;a=np.linspace(0,2*np.pi,L)[None];R=r[:,None];P=c+(x*(np.cos(a)*e['a']*R)[...,None]+y*(np.sin(a)*e['b']*R)[...,None]+z*(h[:,None]*np.ones_like(a))[...,None]);dr=np.gradient(P,axis=0);da=np.gradient(P,axis=1);da[:,0]=da[:,-1]=P[:,1]-P[:,-2];N=nrm(np.cross(dr,da));N*=np.sign((N@z).mean())
+        line=sst(.925,.909,P[...,1]+np.abs(P[...,0])*.15)[...,None];C=(lin(np.array([.925,.475,.155]))*(1-line)+lin(np.array([.965,.875,.765]))*line)*[.84,.78,.74];k=dark[:,None,None];C=C*(1-k)+np.array([.030,.014,.009])*k;j,i=np.meshgrid(np.arange(len(r)-1),np.arange(L-1),indexing='ij');q=(j*L+i).ravel();T=np.concatenate([np.stack([q,q+1,q+L],1),np.stack([q+1,q+L+1,q+L],1)]);return P.reshape(-1,3).astype(f4),N.reshape(-1,3).astype(f4),C.reshape(-1,3).astype(f4),T
     def eyecoord(s,X):
         o=np.full(len(X),9.)
         for sd in(-1,1):
@@ -88,7 +94,7 @@ class Pip:
             ar=np.linalg.norm(np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]),axis=1);ar=ar if w is None else ar*w;k=rg.choice(len(T),m,p=ar/ar.sum());r=rg.random((m,2));r=np.where(r.sum(1,keepdims=True)>1,1-r,r);return k,np.c_[1-r.sum(1),r]
         k,b=sprinkle(fp,ft,240000);fx=np.einsum('nk,nkj->nj',b,fp[ft[k]]);fL=(b*fl[ft[k]]).sum(1);tree=cKDTree(fx)
         W=s.W[T].mean(1);bone=W.argmax(1);cen=P[T].mean(1);face=(bone==4)&(cen[:,2]>.0);w=np.where(face,2.1,np.where(np.isin(bone,[4,5,6]),1.35,1.));k,b=sprinkle(P,T,int(n*2.6),w);X=np.einsum('nk,nkj->nj',b,P[T[k]]);nn=nrm(np.einsum('nk,nkj->nj',b,N[T[k]]));uv=np.einsum('nk,nkj->nj',b,U[T[k]]);dist,i=tree.query(X,distance_upper_bound=.011,workers=2);ok=np.isfinite(dist);L0=np.where(ok,fL[np.minimum(i,len(fL)-1)],0);cc=bil(col,uv[:,0],1-uv[:,1]);ro=bil(om,uv[:,0],1-uv[:,1])[:,1]
-        teal=(cc[:,1]>cc[:,0]*1.4);ey=s.eyecoord(X);nose=np.array([0,.921,.247]);dn=np.linalg.norm((X-nose)*[1,1.15,.6],axis=1);hd_=(W[k].argmax(1) if False else bone[k]==4);L0=np.where(hd_&(L0<.45),.62,L0);keep=(ok|hd_)&(L0>.10)&~teal&(ey>1.07)&(np.hypot(X[:,0]/.031,(X[:,1]-.922)/.021)>1.);idx=np.where(keep)[0][:n];k,b,X,nn,cc,L0,ey,dn=[a[idx] for a in(k,b,X,nn,cc,L0,ey,dn)];bn=bone[k];m=len(k);print('hairs',m,flush=True)
+        teal=(cc[:,1]>cc[:,0]*1.4);ey=s.eyecoord(X);nose=np.array([0,.921,.247]);dn=np.linalg.norm((X-nose)*[1,1.15,.6],axis=1);hd_=(W[k].argmax(1) if False else bone[k]==4);L0=np.where(hd_&(L0<.45),.62,L0);keep=(ok|hd_)&(L0>.10)&~teal&(ey>1.02)&(np.hypot(X[:,0]/.031,(X[:,1]-.922)/.021)>1.);idx=np.where(keep)[0][:n];k,b,X,nn,cc,L0,ey,dn=[a[idx] for a in(k,b,X,nn,cc,L0,ey,dn)];bn=bone[k];m=len(k);print('hairs',m,flush=True)
         lumc=lum(cc);cream=(cc[:,1]>.45);head=(bn==4);ear=(bn==5)|(bn==6);tail=(bn>=17)&(bn<=21);x,y,z=X.T;ax=np.abs(x)
         # combing
         hc=np.array([0,.985,-.02]);rad=nrm(X-hc);fl_=nrm(tang(X-nose,nn));C=np.zeros_like(X);down=np.array([0,-1.,0]);C[:]=down+.25*nn*0
@@ -131,7 +137,7 @@ class Pip:
         m=M[4];hd=lambda X,N:((X@m[:,:3].T+m[:,3])@R.T*scale+pos,N@m[:,:3].T@R.T);s.head=lambda x:hd(np.atleast_2d(np.asarray(x,float)),np.zeros((1,3)))[0][0]
         for i_,q_ in((s.nose,s.nose0),(s.mouth,s.mouth0)):D.hill_setmesh(V.w,i_,*[p(f32(a)) for a in hd(*q_)])
         for i,sd in enumerate((-1,1)):
-            E,N,_,_=s.dome(sd,0,1.,None);D.hill_setmesh(V.w,s.eye[i],*[p(f32(a)) for a in hd(E,N)]);E,N,_,_=s.dome(sd,0,1.075,.20+.80*blink);D.hill_setmesh(V.w,s.lid[i],*[p(f32(a)) for a in hd(E,N)])
+            E,N,_,_=s.dome(sd,0,1.,None);D.hill_setmesh(V.w,s.eye[i],*[p(f32(a)) for a in hd(E,N)]);E,N,_,_=s.dome(sd,0,1.075,.20+.80*blink);D.hill_setmesh(V.w,s.lid[i],*[p(f32(a)) for a in hd(E,N)]);E,N,_,_=s.collar(sd);D.hill_setmesh(V.w,s.rim[i],*[p(f32(a)) for a in hd(E,N)])
         if hasattr(s,'bl'):D.hill_reblas(V.w,s.bl)
         s.pos,s.yaw=pos,yaw
     def show(s):s.V.crowd(s.g,[place(),place((0,-3000,0))],[s.bl]*2)

@@ -40,14 +40,14 @@ class Who(Shot):
         return (*c,30.,heading(*c,s.X,s.Y)),[pip(s.X,s.Y,s.A,g,blink=b),coin(-30,560,g),coin(-30,630,g,1),flutter(70,520,22,g,.4)]
 class Strips(Shot):
     """The walk, the stop, and the picture drawn again stroke by stroke in the order the engine really draws it"""
-    STOP,GO=.33,.78; GHOST=27
+    STOP,GO=.17,.88; GHOST=27
     def walk(s,g,T): # game time -> where we are
         return knots([(0,-150),(T*.6,300),(T,520)],g)
     def scene(s,k,g):
         import level
         T=s.secs*(s.STOP+1-s.GO); t=g if k<s.STOP else s.secs*s.STOP if k<s.GO else g-s.secs*(s.GO-s.STOP); y=s.walk(t,T); x=level.pathx(y)+18; v=clamp((T-t)/.4)*clamp(t/.3+.4)
         z=EYE+2.4*math.sin(t*2*math.pi*35/20)*v; a=90+knots([(0,3),(T*.25,1),(T*.5,2.5),(T*.8,1.5),(T,2)],t); L=[]
-        for i in range(9): cy=40+i*62; L.append(coin(level.pathx(cy)-32,cy,t,i+3))
+        for i in range(9): cy=40+i*62; L.append(coin(level.pathx(cy)-32,cy,t,i+5))
         bx=-150+t*62; L.append(bug(bx,654,0,t)); L+=[flutter(-66,480,16,t,.3),flutter(70,600,18,t,2.1),flutter(-96,190,18,t,4.2)]
         s.t=t; return (x,y,z,a),L
     def frame(s,k,n):
@@ -57,7 +57,7 @@ class Strips(Shot):
         if u<dim: return s.e.draw(0,int(round(s.GHOST*ease(u/dim))))
         # three acts: walls; floors and sky; then what stands on them. Each begins slowly enough to be followed and quickens
         w=sum(c for q,c in R if q=='W'); p=sum(c for q,c in R if q in 'FS'); m=sum(c for q,c in R if q in 'TM'); v=(u-dim)/(1-dim-.03); q=0
-        for a0,a1,N,h in ((0,.33,w,2.6),(.33,.62,p,1.7),(.62,1.,m,3.0)):
+        for a0,a1,N,h in ((0,.48,w,2.6),(.48,.79,p,1.7),(.79,1.,m,3.0)):
             x=clamp((v-a0)/(a1-a0)); q+=N*(math.exp(h*x)-1)/(math.exp(h)-1)
         s.acts=(w,p,m); return s.e.draw(int(math.ceil(q)),s.GHOST)
 class Cutouts(Shot):
@@ -78,25 +78,25 @@ class Cutouts(Shot):
         return c,[coin(-20,470+i*62,g,i) for i in range(4)]+[flutter(-40,640,18,g,1.)]+s.front
 class Eight(Shot):
     """Round Pip, then round the mill. The drawing changes at every eighth of a turn"""
-    CUT=.51; PX,PY=392,560
+    CUT=.70; PX,PY=392,560
     def keep(s,t): return not(t[0]!='MILL' and math.hypot(t[1]-s.PX,t[2]-s.PY)<150)
     def __init__(s,e,secs): super().__init__(e,secs); import level; s.lawn=s.base; s.mill=still([t for t in e.map['things'] if math.hypot(t[1]-level.MILL[0],t[2]-level.MILL[1])>215 or t[0] in('MILL','BUSS')])
     def scene(s,k,g):
         import level
         if k<s.CUT:
-            u=k/s.CUT; o=math.radians(270-12+u*318); d=74.; c=(s.PX+d*math.cos(o),s.PY+d*math.sin(o)); s.base=s.lawn; return (*c,33.,heading(*c,s.PX,s.PY)),[pip(s.PX,s.PY,270,g)]
+            u=k/s.CUT; o=math.radians(270-12+u*340); d=74.; c=(s.PX+d*math.cos(o),s.PY+d*math.sin(o)); s.base=s.lawn; return (*c,33.,heading(*c,s.PX,s.PY)),[pip(s.PX,s.PY,270,g)]
         u=(k-s.CUT)/(1-s.CUT); o=math.radians(270-34+u*216); d=168.; x,y=level.MILL; c=(x+d*math.cos(o),y+d*math.sin(o)); s.base=s.mill; return (*c,level.TOP+62.,heading(*c,x,y)),[]
 class Dim(Shot):
-    """Evening. He runs into the dark, we go after him"""
+    """Evening. We run close behind him, then stand still, and he runs off into the dark"""
     level='E1M2'
     def keep(s,t): return t[0]!='SIGN'
     def pipy(s,g): return -40+745*g/s.secs # he reaches the foot of the stair with the last picture
     def scene(s,k,g):
         import level
-        T=s.secs; y=s.pipy(g); c=knots([(0,-106),(.13,-102),(.32,-62),(.55,s.pipy(.55*T)-196),(.78,s.pipy(.78*T)-168),(1,s.pipy(T)-140)],k); x=level.pathx(c); a=level.pathx(y+8)-level.pathx(y-8)
-        L=[pip(level.pathx(y)-24,y,90-math.degrees(math.atan2(a,16)),g,run=True)]
+        T=s.secs; y=s.pipy(g); c=knots([(0,-106),(.3,s.pipy(.3*T)-70),(.52,s.pipy(.52*T)-130),(.7,s.pipy(.6*T)-120),(1,s.pipy(.62*T)-112)],k); x=level.pathx(c); a=level.pathx(y+8)-level.pathx(y-8)
+        L=[pip(level.pathx(y)-10,y,90-math.degrees(math.atan2(a,16)),g,run=True)]
         for i in range(11):
             cy=76+i*62
             if cy>y-2: L.append(coin(level.pathx(cy)+30,cy,g,i)) # what he has passed he has picked up
-        return (x+15,c,37+1.6*math.sin(g*2*math.pi*35/20)*ease((k-.3)/.2),90+knots([(0,12),(.35,6),(1,4)],k)),L
+        return (x+12,c,37+1.6*math.sin(g*2*math.pi*35/20)*(1-ease((k-.6)/.3)),90+knots([(0,8),(.35,5),(1,4)],k)),L
 SHOTS={'who93':Who,'strips':Strips,'cutouts':Cutouts,'eight':Eight,'dim':Dim}

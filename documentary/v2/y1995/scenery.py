@@ -37,7 +37,7 @@ class Scene(Console):
             (s.trees if n.startswith('tree') else s.plants).append(q)
         gl=[dict(q) for q in world.valley()['water'].p if max(q.get('sv',[0]))>.3 or q['pts'][:,2].max()<0]
         for q in gl: sv=q.get('sv') or [0]*len(q['pts']); q['col']=np.array([[150*(.22+.78*v),140*(.24+.76*v),118*(.35+.65*v)] for v in sv]); q['tex']='glint'; q['fl']=SEMI; q['cls']=420; q['uv']=q['uv']*1.0
-        psx.gp0(0x80000000,(EYE<<16)|576,((128)<<16)|(576+32),(20<<16)|32); s.mem.keep_eyes(EYE); s.blinked=False      # his open eyes, kept for after a blink
+        psx.gp0(0x80000000,(EYE<<16)|576,((128)<<16)|(576+32),(20<<16)|32); s.mem.keep_eyes(EYE); s.mem.far_eyes(EYE); s.blinked='open'      # his open eyes, kept for after a blink
         s.glint=mesh_of(gl,s.T); s.hills=s.make_hills(); s.leaves=[s.rng.uniform(0,1,6) for _ in range(26)]; s.sails=0.
     # ---- the backdrop
     def sky(s,band=(-.5,10.5),mount=(214,196,206),clouds=True,drift=0.):
@@ -135,13 +135,13 @@ class Scene(Console):
         for k in range(9):
             r=np.random.RandomState(k*7+int(t*2.6+k*.37)*131); f=(t*2.6+k*.37)%1; x=-17.5+r.uniform(-2.5,2.5); z=-149.2+r.uniform(-.2,1.0); h=r.uniform(.8,1.5)*(.6+.5*f); s.sprite((x,WL_+.05+f*.45,z),h*1.1,h,f'splash{r.randint(2)}',np.array([190,196,200]),mode=0,bias=-40,anchor=0.)
         for k in range(5): f=(t/2.4+k/5)%1; a=math.sin(f*math.pi)*70; r=np.random.RandomState(k+int(t/2.4+k/5)*17); s.sprite((-17.5+r.uniform(-2.4,2.4),WL_+.3+f*2.8,-148.8+f),2.2+f*2.4,2.0+f*2,'mist',(a,a,a*1.05),mode=1,bias=-60)
-    def lamps_(s,t,boost=1.,only=None,sz=1.):
+    def lamps_(s,t,boost=1.,only=None,sz=1.,halo=None):
         """torches: posts are cards, flames add light to the picture, three pictures and a wavering size"""
         for i,q in enumerate(world.LIGHTS):
             if only and i not in only: continue
             fire=q['c'][0]>1.5; r=np.random.RandomState(i*97+int(t*12)); wob=r.uniform(.85,1.1)
             if fire:
-                p=q['p']+[0,.02,0]; f=(int(t*9+i*1.7))%3; s.sprite(p+[0,-.10,0],.72*sz*wob,1.05*sz*r.uniform(.92,1.12),f'flame{f}',np.array([150,140,132]),mode=1,bias=-14,flip=bool(int(t*6+i)%2),anchor=0.); s.sprite(p+[0,.25,0],3.3*wob*boost,3.3*wob*boost,'glow',np.array([92,48,16])*boost,mode=1,bias=-24)
+                p=q['p']+[0,.02,0]; f=(int(t*9+i*1.7))%3; s.sprite(p+[0,-.10,0],.72*sz*wob,1.05*sz*r.uniform(.92,1.12),f'flame{f}',np.array([150,140,132]),mode=1,bias=-14,flip=bool(int(t*6+i)%2),anchor=0.); g=halo or 3.3*wob*boost; s.sprite(p+[0,.25,0],g,g,'glow',np.array([92,48,16])*boost,mode=1,bias=-24)
     def crystals(s,t,only=(2,3,6,7)):
         for i in only:
             q=world.LIGHTS[i]; c=q['c']/max(q['c']); p=q['p']; k=.92+.12*math.sin(t*2.2+i); size=q['r']/4.4*1.0; y0=p[1]-size*.75
@@ -169,9 +169,10 @@ class Scene(Console):
         a,b=np.array(a,float),np.array(b,float); l=np.linalg.norm(b-a); d=(t*1.6+ph)%(2*l); go=d<l; q=a+(b-a)*(d/l if go else 2-d/l); e=(b-a)/l*(1 if go else -1); yaw=math.atan2(e[0],e[1]); near=min(d%l,l-d%l); 
         if near<.35: k=(.35-near)/.35*.5; yaw+=math.pi*(k if (d%l)>l/2 else -k)
         p=np.array([q[0],s.surface(*q),q[1]]); s.shadow(p,.55,.9); s.character(s.bug,units(pose('bug',(math.floor(t*15)/15*2.4)%1)),p,yaw,L or s.light_on(p),scale=1.2); return p
-    def blink(s,closed):
+    def blink(s,closed,far=False):
         """the console copies a small strip over his face inside video memory"""
-        if closed!=s.blinked: psx.gp0(0x80000000,((54<<16)|576) if closed else ((128<<16)|(576+32)),(EYE<<16)|576,(20<<16)|32); s.blinked=closed
+        want='shut' if closed else 'far' if far else 'open'      # far: two plain dark eyes that stay clear when he is small
+        if want!=s.blinked: psx.gp0(0x80000000,dict(shut=(54<<16)|576,open=(128<<16)|(576+32),far=(148<<16)|(576+32))[want],(EYE<<16)|576,(20<<16)|32); s.blinked=want
     def light_on(s,p,k=1.,indoor=False,vis=None):
         """three lamps and the soft rest, worked out where he stands"""
         p=np.array(p,float); 

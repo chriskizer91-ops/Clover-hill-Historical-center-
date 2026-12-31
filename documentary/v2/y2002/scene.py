@@ -189,7 +189,7 @@ class Scene:
             uv=[u0,np.stack([X*lines[0]+t*.020,Z*lines[0]*1.0+t*.012],1),np.stack([Z*lines[1]-t*.016+.37,X*lines[1]+t*.019+.21],1),u3,np.stack([crest,np.full(nn,.5)],1),np.stack([X*.11+t*.05,Z*.11-t*.035],1)]
             g.draw(s.MV,np.stack([X,Y+WL,Z],1),T,C_SEA,uv=uv,col=[C],tex=[s.T['shore'],s.T['strokes'],s.T['dist'],s.T['wobble'],s.T['swell']],wrap=['repeat','repeat','clamp','repeat','clamp'],cull='none',fog=(FOG[0]*1.2,FOG[1]*1.5,(150,212,246)),name=name)
         # brighter towards the light and on top, darker in the trough: worked out per corner, cut into three steps by a little strip
-        top=y/.21;sl=(-(gx*LIGHT[0]+gz*LIGHT[2]))*E*2.2;put(X,y,Z,T,np.clip(.47+.20*top+.26*sl,.02,.98),'sea')
+        top=y/.21;sl=(-(gx*LIGHT[0]+gz*LIGHT[2]))*E*2.2;put(X,y,Z,T,np.clip(.47+.20*top+.26*sl,.02,.98),'sea');s.waves=(X.reshape(n,n),(y+WL).reshape(n,n),Z.reshape(n,n))
         # around the net: a flat sheet out to the horizon, in rings so that the wave lines keep their size
         a0,a1,b0,b1=x[0],x[-1],z[0],z[-1];xs=np.array([a0-900,a0-160,a0-40,a0,cx,a1,a1+40,a1+160,a1+900]);zs=np.array([b0-900,b0-160,b0-40,b0,cz,b1,b1+40,b1+160,b1+900]);XX,ZZ=np.meshgrid(xs,zs);T=[]
         for j in range(8):
@@ -197,6 +197,9 @@ class Scene:
                 if 3<=i<=4 and 3<=j<=4:continue
                 b=j*9+i;T+=[(b,b+9,b+1),(b+1,b+9,b+10)]
         put(XX.ravel(),XX.ravel()*0,ZZ.ravel(),T,np.full(81,.47),'far sea')
+    def net(s,k):
+        """the net the sea is made of, drawn over the water as thin white lines (each a ribbon of two triangles, always about one dot wide)"""
+        X,Y,Z=s.waves;P=np.stack([X,Y+.012,Z],-1);L=np.concatenate([np.stack([P[:,:-1],P[:,1:]],2).reshape(-1,2,3),np.stack([P[:-1],P[1:]],2).reshape(-1,2,3)]);m=L.mean(1);v=m-s.eye;d=np.linalg.norm(v,axis=1);on=(d<26)&((v@s.fwd)>.4);L,v,d=L[on],v[on],d[on];o=np.cross(L[:,1]-L[:,0],v);o/=np.maximum(np.linalg.norm(o,axis=1),1e-9)[:,None];o*=(d*.00115+.0006)[:,None];n=len(L);Q=np.stack([L[:,0]-o,L[:,0]+o,L[:,1]-o,L[:,1]+o],1).reshape(-1,3);b=np.arange(n)*4;T=np.concatenate([np.stack([b,b+1,b+2],1),np.stack([b+1,b+3,b+2],1)]);a=(205*k*np.clip(1-(d-12)/14,.12,1)).round().astype(np.uint8);C=np.stack([a*0+255,a*0+255,a*0+255,a],1);s.g.draw(s.MV,Q,T,C_COL,col=[np.repeat(C,4,0)],cull='none',blend='alpha',zwrite=False,zoffset=-40,name='net')
     def sparkle(s,t,n=170,near=6,far=90,big=1.):
         """little stars that blink on the water towards the drawn sun"""
         r=np.random.default_rng(77);d=near+(far-near)*r.random(n)**1.4;w=r.normal(0,1,n);az=np.arctan2(SUN[0],SUN[2]);cell=3.;a=az+w*(.05+.9/d);x=s.eye[0]+np.sin(a)*d;z=s.eye[2]+np.cos(a)*d;x=np.floor(x/cell)*cell+cell*((np.sin(np.floor(x/cell)*12.9+np.floor(z/cell)*78.2)*43758.5)%1);z=np.floor(z/cell)*cell+cell*((np.sin(np.floor(x/cell)*39.3+np.floor(z/cell)*11.1)*24634.6)%1)

@@ -1,0 +1,292 @@
+{
+ "pages": {
+  "1993": {
+   "machine": "the PC, in Doom’s year",
+   "pic": "cut/pics/palette.png",
+   "facts": [
+    [
+     "320 × 200",
+     "dots in the picture"
+    ],
+    [
+     "256",
+     "colours. These are all of them"
+    ],
+    [
+     "8-bit sound",
+     "11,025 samples a second. Listen"
+    ]
+   ]
+  },
+  "1995": {
+   "machine": "the PlayStation",
+   "pic": "y1995/vram.png",
+   "facts": [
+    [
+     "320 × 240",
+     "dots in the picture"
+    ],
+    [
+     "1 MB",
+     "for every picture it needs. This is that memory"
+    ],
+    [
+     "4-bit sound",
+     "squeezed to fit. Listen"
+    ]
+   ]
+  },
+  "2002": {
+   "machine": "the GameCube years",
+   "pic": "y2002/eyes.png",
+   "facts": [
+    [
+     "640 × 480",
+     "dots in the picture"
+    ],
+    [
+     "32 kHz sound",
+     "nearly as clear as a CD"
+    ]
+   ]
+  }
+ },
+ "shots": {
+  "strips": [
+   [
+    0,
+    "One picture",
+    "How is it made? Watch it stop"
+   ],
+   [
+    0.235,
+    "1  Walls",
+    "in upright strips, front to back"
+   ],
+   [
+    0.535,
+    "2  Ground and sky",
+    "the ground in level lines"
+   ],
+   [
+    0.73,
+    "3  Cut-outs",
+    "from the farthest to the nearest"
+   ],
+   [
+    0.88,
+    "35 a second, at most",
+    "the clock of Doom"
+   ]
+  ],
+  "cutouts": [
+   [
+    0.0,
+    "Billboards",
+    "flat pictures that always turn to face you"
+   ],
+   [
+    0.45,
+    "Held still",
+    "seen from the side: thin as paper"
+   ],
+   [
+    0.76,
+    "Let go",
+    "and they turn"
+   ]
+  ],
+  "eight": [
+   [
+    0,
+    "8 sides",
+    "5 drawings, 3 of them mirrored"
+   ],
+   [
+    0.71,
+    "The windmill too",
+    "a new drawing every eighth of a turn"
+   ]
+  ],
+  "dim": [
+   [
+    0.0,
+    "Darker by distance",
+    "the same colours, in up to 32 steps"
+   ]
+  ],
+  "puppet": [
+   [
+    0,
+    "A flat drawing",
+    "the Pip of 1993"
+   ],
+   [
+    0.19,
+    "A new body",
+    "in three dimensions at last"
+   ],
+   [
+    0.44,
+    "595 triangles",
+    "19 stiff pieces, joined like a puppet"
+   ]
+  ],
+  "painter": [
+   [
+    0,
+    "Far to near",
+    "about 3,700 triangles, each one covering the last"
+   ],
+   [
+    0.81,
+    "Done",
+    "It had a thirtieth of a second for this"
+   ]
+  ],
+  "swim": [
+   [
+    0,
+    "No half dots",
+    "every corner jumps to the next whole one"
+   ],
+   [
+    0.45,
+    "No depth",
+    "so the planks bend and swim"
+   ]
+  ],
+  "torch": [
+   [
+    0.0,
+    "Painted light",
+    "a colour stored on every corner of the rock"
+   ]
+  ],
+  "drawn": [
+   [
+    0,
+    "The Pip of 1995",
+    ""
+   ],
+   [
+    0.22,
+    "Cel shading",
+    "3D that looks drawn by hand"
+   ]
+  ],
+  "ink": [
+   [
+    0,
+    "Two tones",
+    "the light is looked up on a tiny strip of paint"
+   ],
+   [
+    0.44,
+    "The ink line",
+    "a black copy, turned inside out"
+   ]
+  ],
+  "sea": [
+   [
+    0.0,
+    "4,225 points",
+    "65 by 65, moved by four waves"
+   ]
+  ],
+  "trail": [
+   [
+    0,
+    "One skin",
+    "over a skeleton of 24 bones"
+   ],
+   [
+    0.52,
+    "Drawn eyes",
+    "swapped like playing cards"
+   ]
+  ]
+ },
+ "cards": {
+  "whoNow": [],
+  "follow": [
+   [
+    0.42,
+    "Path tracing",
+    "light is followed as it bounces"
+   ]
+  ],
+  "noise": [
+   [
+    0.03,
+    "1 path for every dot",
+    "2,073,600 paths of light"
+   ],
+   [
+    0.77,
+    "Cleaned",
+    "a few more rays and a trained network"
+   ]
+  ],
+  "blades": [
+   [
+    0.05,
+    "2,896,446 blades",
+    "all standing at once, seen or not"
+   ],
+   [
+    0.56,
+    "Drawn slowly",
+    "about ten seconds a picture. A game has a sixtieth"
+   ]
+  ],
+  "tower": [
+   [
+    0.08,
+    "4,190,208 triangles",
+    "in the tower alone"
+   ]
+  ],
+  "hairs": [
+   [
+    0.08,
+    "300,000 hairs",
+    "each one a real curve"
+   ]
+  ],
+  "paper": [
+   [
+    0.45,
+    "Still a billboard",
+    "2 triangles, 8 photographs"
+   ]
+  ]
+ },
+ "ends": {
+  "dawn": [
+   "Clover Hill",
+   "drawn by four ages of machine"
+  ],
+  "close": [
+   "Clover Hill",
+   "NOIZY STUDIO PRODUCTIONS",
+   "Narrator: ElevenLabs AI voice “David”"
+  ]
+ },
+ "pics": {
+  "eight": "cut/pics/sheet.png",
+  "dim": "y1993/palette.png",
+  "puppet": "cut/pics/skin95.png",
+  "ink": "cut/pics/light.png",
+  "drawn": "cut/pics/light.png",
+  "sea": "cut/pics/net.png"
+ },
+ "facts": {
+  "eight": [],
+  "dim": [
+   1
+  ],
+  "puppet": [],
+  "trail": []
+ }
+}

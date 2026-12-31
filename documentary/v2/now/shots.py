@@ -43,7 +43,7 @@ class Film:
         x,k=s.frame(id,u,secs,W,H,**q);fk={**dict(ex=.62),**k.get('film',{})}
         if k.get('raw') is None:return film(x,**fk)
         # the raw look of the machine, and an edge that sweeps over it: behind it stands the cleaned picture
-        r=film(s.V.raw(k['cam'],W,H),**{**fk,'bl':0.});e=k['raw']
+        r=film(s.V.raw(k['cam'],W,H,seed=7+round(u*secs*30)),**{**fk,'bl':0.});e=k['raw']
         if e<=0:return r
         xx=np.linspace(0,1,W,dtype=np.float32)[None]-.06*np.linspace(-1,1,H,dtype=np.float32)[:,None];m=sst(1.,0.,(xx-(e*1.30-.17))/.10)[...,None];return (r*(1-m)+film(x,**fk)*m+.5).astype(np.uint8)
     # ------------------------------------------------------------------ the shots
@@ -73,26 +73,27 @@ class Film:
         s.hour('dawn');s.V.S.wet=.8;s.sky((-24,8.5,20,0,1,.55),(38,10,17,2,-1,.5),(12,6.5,11,1,1,.45));s.motes(0,0,0);v=22.5+1.75*t;x,z,f=s.pathpt(v);s.P.place((x,s.V.y(x,z)+.03,z),f,pmix(pose('stand',2.),pose('run',(1.75*t/1.9)%1),.62),0.,t)
         K=[(0,dict(eye=(6.6,8.15,-279.2),to=(5.6,10.6,-318))),(.35,dict(eye=(6.1,8.9,-281.6),to=(5.8,11.6,-322))),(1,dict(eye=(3.4,16.4,-288.5),to=(9.4,16.4,-345)))];e=ease(-.12,1.08,u);return dict(eye=glide(K,e,'eye'),to=glide(K,e,'to'),fov=46,sail=.3,film=dict(ex=.66,tint=(1.04,1.,.94),con=1.08))
     def shot_whoNow(s,u,t,secs):
-        x,z=6.,-383.6;y=s.stand(x,z);s.hour('golden',sun=aim(132,24));s.sky(n=11,seed=4);s.V.S.gaze[:]=[.05,.02,0,0];s.P.place((x,y,z),0,bend(pose('stand',1.+t),**s.flick(t,.7)),s.blink(t,1.15),t,.6);a=math.radians(16+8*u);r=2.6;c=v3(x,y,z);return dict(eye=c+v3(math.sin(a)*r,.95,math.cos(a)*r),to=c+v3(0,.70,0),fov=36,lens=.014,focus=2.5,spp=3,more=1,film=dict(ex=.56))
+        x,z=6.,-383.6;y=s.stand(x,z);s.hour('golden',sun=aim(132,24));s.sky(n=11,seed=4);s.V.S.gaze[:]=[.05,.02,0,0];s.P.place((x,y,z),0,bend(pose('stand',1.+t),**s.flick(t,.7)),0.,t,.6);a=math.radians(16+8*u);r=2.6;c=v3(x,y,z);return dict(eye=c+v3(math.sin(a)*r,.95,math.cos(a)*r),to=c+v3(0,.70,0),fov=36,lens=.014,focus=2.5,spp=3,more=1,film=dict(ex=.56))
     def shot_follow(s,u,t,secs):
         x,z=.6,-275.;y=s.V.y(x,z)+.02;s.hour('golden',sun=aim(122,20),sig=.008);s.sky(n=11,seed=2);c=v3(x,y,z);L=mixf(-.03,1.62,ease(.10,.44,u));see=ease(.47,.58,u)*(1-ease(.76,.86,u));up=ease(.80,.92,u);lr=math.sin((u-.50)*secs*1.9)*see
         M=bend(pose('stand',1.+t),head=(.30*lr+.42*up,.50*see-.46*up,.10*lr+.05*up),chest=(.05*lr,.10*see-.06*up,0),armL=(-.38*see,-1.28*see-.10*up,-.10*see+.05*up),handL=(0,-.55*see,-.25*see),armR=(.38*see,-1.22*see+.08*lr*see-.10*up,.10*see-.05*up),handR=(0,-.55*see,.25*see),earL=(0,-.12*up,-.06*see),earR=(0,-.12*up,.06*see),**{k:v for k,v in s.flick(t,secs*.45).items() if u<.60 and k not in('earL',)})
-        s.V.S.gaze[:]=[.10*lr+.16*up,-.20*see+.18*up,0,0];s.P.place((x,y,z),0,M,s.blink(t,secs*.46,secs*.79),t,.6)
+        s.V.S.gaze[:]=[.10*lr+.16*up,-.20*see+.18*up,0,0];s.P.place((x,y,z),0,M,0.,t,.6)
         if u<.47:s.toon().place((x,y,z),0,M,L,float(np.interp(L,[-.05,.1,.35,.6,.9,1.15,1.4,1.65],[.30,.36,.44,.46,.50,.46,.38,.10])));s.V.S.pad[0]=1.
         elif s.T:s.T.hide()
         e=ease(.0,1.,u);K=[(0,dict(eye=c+v3(-.75,1.10,2.75),to=c+v3(.02,.74,0))),(.48,dict(eye=c+v3(-.45,1.10,2.45),to=c+v3(0,.78,0))),(1,dict(eye=c+v3(.10,.98,1.95),to=c+v3(.03,.90,0)))];return dict(eye=glide(K,u,'eye'),to=glide(K,u,'to'),fov=38,lens=.010,focus=float(np.linalg.norm(glide(K,u,'eye')-c-v3(0,.9,.15))),spp=3,more=1,film=dict(ex=.58))
+    A_,B_=.47,.76   # when the edge starts and when all is clean
     def shot_noise(s,u,t,secs):
         x,z=-34.0,-341.3;y=s.V.y(x,z)+.03;s.hour('golden',sun=aim(50,36),sunc=(19,12.6,6.6),sig=.026,fogk=.05,fogy=14,fognoise=.7,g=.66,skyk=1.05,fogc=(.13,.15,.15),hor=(1.15,.95,.70));s.sky(n=11,seed=2);s.motes(420,(-38,12.6,-347),(-26,17.5,-336),(.003,.008))
-        s.V.S.gaze[:]=[.10,.16,0,0];s.P.place((x,y,z),2.0,bend(pose('stand',1.+t),head=(.25+.10*math.sin(t*.7),-.25,.03),**s.flick(t,secs*.70)),s.blink(t,secs*.72),t,.5);e=ease(.36,1.1,u);return dict(eye=v3(-37.95,14.0,-338.05)+v3(.40,.02,-.28)*e,to=(-31.0,13.95,-344.0),fov=48,wind=.6,film=dict(ex=.66,sat=1.05),raw=None if u>=.62 else max(0.,(u-.35)/.27),clean=u>.35)
+        s.V.S.gaze[:]=[.10,.16,0,0];s.P.place((x,y,z),2.0,bend(pose('stand',1.+t),head=(.25+.10*math.sin(t*.7),-.25,.03),**s.flick(t,secs*.70)),0.,t,.5);e=ease(s.A_,1.1,u);return dict(eye=v3(-37.95,14.0,-338.05)+v3(.40,.02,-.28)*e,to=(-31.0,13.95,-344.0),fov=48,wind=.6,film=dict(ex=.66,sat=1.05),raw=None if u>=s.B_ else max(0.,(u-s.A_)/(s.B_-s.A_)),clean=u>s.A_)
     def shot_blades(s,u,t,secs):
         s.hour('golden',sun=aim(48,25),sunc=(11,7.6,4.2),sig=.008,fognoise=.8);s.sky((-22,13,26,0,1,.75),(20,17,24,1,1,.65),(2,24,18,2,-1,.5));s.motes(900,(1,7.2,-318),(15,10.8,-282),(.004,.011));K=[(0,dict(p=(9.0,-288.6,.40),q=(8.4,-302,.62))),(.45,dict(p=(8.2,-295.6,.35),q=(7.6,-312,.95))),(.78,dict(p=(7.8,-301.6,.62),q=(7.9,-330,4.5))),(1,dict(p=(7.7,-304.8,1.20),q=(9.0,-345,13.)))]
         def at(e):q=glide(K,e,'p');return v3(q[0],s.V.y(q[0],q[1])+q[2],q[1])
         e=.04+.96*u;eye=at(e);vel=(at(e+.004)-at(e-.004))/(.008/.96*secs);r=glide(K,e,'q');to=v3(r[0],s.V.y(r[0],max(r[1],-320))+r[2],r[1])
-        bx=7.1-.42*t;bz=-301.6+.06*t;s.bug().place((bx,s.V.y(bx,bz)+.22,bz),-1.75,t*1.5);fw=nrm((to-eye)*[1,0,1]);return dict(eye=eye,to=to,vel=vel,fov=48,pip=False,press=(eye[0]+fw[0]*.22,eye[2]+fw[2]*.22,.60),lens=.010,focus=mixf(2.0,7.,ease(.35,1.,u)),spp=3,film=dict(ex=.56))
+        bx=7.1-.42*t;bz=-301.6+.06*t;s.bug().place((bx,s.V.y(bx,bz)+.22,bz),-1.75,t*1.5);fw=nrm((to-eye)*[1,0,1]);return dict(eye=eye,to=to,vel=vel,fov=48,pip=False,press=(eye[0]+fw[0]*.22,eye[2]+fw[2]*.22,.60),lens=.0035,focus=mixf(1.5,7.,ease(.58,1.,u)),spp=3,film=dict(ex=.56))
     def shot_tower(s,u,t,secs):
         s.hour('golden',sun=aim(197,21),sunc=(10.5,7.0,3.8));s.sky((-14,24,30,0,1,.8),(14,33,24,1,-1,.6),(-34,12,22,2,1,.7));K=[(0,dict(eye=(4.9,37.0,-381.6),to=(8.9,38.3,-388))),(.5,dict(eye=(5.9,37.0,-384.3),to=(8.3,38.4,-389.6))),(1,dict(eye=(6.75,37.05,-386.3),to=(7.32,38.35,-390.2)))];e=ease(-.05,1.02,u);return dict(eye=glide(K,e,'eye'),to=glide(K,e,'to'),fov=44,pip=False,sail=1.1,film=dict(ex=.53))
     def shot_hairs(s,u,t,secs):
-        x,z=14.6,-384.5;y=s.stand(x,z);s.hour('golden',sun=aim(80,17),sunc=(14,9.4,5.0),sig=.012,glow=(2.0,1.25,.62));s.sky(n=9,seed=5);s.motes(160,(13.2,35.6,-386.5),(17.5,37.8,-382.5),(.0012,.003));c=v3(x,y,z);k=ease(.60,.70,u);M=bend(pose('stand',1.+t),head=(-.20*(1-k)+.06*k,-.05+.02*math.sin(t*1.1),.05*k),**s.flick(t,secs*.34,'R',1.1));s.V.S.gaze[:]=[mixf(-.26,.10,ease(.58,.655,u)),.05,0,0];s.P.place((x,y,z),-2.05,M,s.blink(t,secs*.535,secs*.90),t,1.4)
+        x,z=14.6,-384.5;y=s.stand(x,z);s.hour('golden',sun=aim(80,17),sunc=(14,9.4,5.0),sig=.012,glow=(2.0,1.25,.62));s.sky(n=9,seed=5);s.motes(160,(13.2,35.6,-386.5),(17.5,37.8,-382.5),(.0012,.003));c=v3(x,y,z);k=ease(.60,.70,u);M=bend(pose('stand',1.+t),head=(-.20*(1-k)+.06*k,-.05+.02*math.sin(t*1.1),.05*k),**s.flick(t,secs*.34,'R',1.1));s.V.S.gaze[:]=[mixf(-.26,.10,ease(.58,.655,u)),.05,0,0];s.P.place((x,y,z),-2.05,M,0.,t,1.4)
         K=[(0,dict(eye=c+v3(-.80,1.17,.29),to=c+v3(-.01,1.115,.075))),(.45,dict(eye=c+v3(-.845,1.10,.15),to=c+v3(-.07,1.035,.02))),(1,dict(eye=c+v3(-.86,1.03,.03),to=c+v3(-.09,.975,-.025)))];e=ease(-.12,1.05,u);eye=glide(K,e,'eye');return dict(eye=eye,to=glide(K,e,'to'),fov=31,lens=.0045,focus=.635,spp=3,more=1,film=dict(ex=.90,sat=1.0))
     def shot_paper(s,u,t,secs):
         s.hour('golden',sun=aim(232,21),sunc=(13.5,8.2,3.8),sig=.0048,fogk=.05,fogy=20,hillk=.32,fogc=(.40,.38,.40),hor=(1.15,.95,.74),mid=(.26,.46,.86),mount=(.88,.90,1.0),mountk=.30);s.sky(n=12,seed=7);c=v3(33.1,30.3,-444.6)
@@ -102,7 +103,7 @@ class Film:
         def at(u):
             if u<.40:return glide(K,u,'eye')
             q=(u-.40)/.60;return orb(-4-(26/.12*.6)*(q*.55+.45*q*q)*1.18,mixf(12.2,9.6,ease(.38,.66,u)),mixf(3.2,.5,ease(.36,.66,u)))
-        return dict(eye=at(u),to=glide(K,u,'to') if u<.40 else c+v3(0,-.1,0),vel=(at(u+.004)-at(u-.004 if u>.004 else u))/((.008 if u>.004 else .004)*secs),fov=48,pip=False,film=dict(ex=.60,con=1.07,tint=(1.05,1.,.93)))
+        return dict(eye=at(u),to=glide(K,u,'to') if u<.40 else c+v3(0,-.1,0),vel=(at(u+.004)-at(u-.004 if u>.004 else u))/((.008 if u>.004 else .004)*secs)*(1-ease(.25,.40,u)),fov=48,pip=False,film=dict(ex=.60,con=1.07,tint=(1.05,1.,.93)))
     def shot_close(s,u,t,secs):
         x,z=15.2,-381.7;y=s.V.y(x,z)+.03;s.hour('sunset',sun=aim(170,9),sunc=(10.5,5.2,2.0),sig=.0055,fogk=.10,fogc=(.42,.30,.32));s.sky((150,10,20,0,1,.7),(207,12,24,1,1,.65),(182,16.5,15,2,-1,.4));s.V.S.gaze[:]=[0,0,0,0];hd=.45*math.sin(t*.55+.3);s.P.place((x,y,z),.12,bend(pose('stand',1.+t),head=(hd,.02,.05*hd),**s.flick(t,secs*.16,'R')),0.,t,1.5)
         K=[(0,dict(eye=(17.5,37.20,-385.9),to=(14.3,36.30,-377.))),(.22,dict(eye=(17.9,37.7,-387.4),to=(14.0,36.4,-377))),(.62,dict(eye=(20.5,45.0,-399),to=(15.0,37.0,-366))),(1,dict(eye=(21.0,55.0,-416),to=(16.4,47.6,-377)))];e=ease(-.06,1.06,u);return dict(eye=glide(K,e,'eye'),to=glide(K,e,'to'),fov=52,sail=.5,film=dict(ex=.56,con=1.06))

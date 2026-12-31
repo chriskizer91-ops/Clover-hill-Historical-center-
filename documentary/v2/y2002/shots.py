@@ -48,8 +48,8 @@ class Drawn(Shot):
         s.az=1.70;s.f=np.arctan2(*(-dirs(s.az))[[0,2]])-deg(17);s.M=[];s.J=[]
         for k in range(s.n):
             u=s.u(k);t=k/30;sec=k/30;joy=ease(.385,.43,u)*(1-ease(.60,.66,u));hop=0.;tj=(u-.395)*s.secs
-            if 0<tj<.42:hop=.17*np.sin(tj/.42*np.pi)
-            st=.05*np.sin(np.clip((tj+.10)/.62,0,1)*2*np.pi*1.)*(-1 if tj<.0 else 1) if -.1<tj<.6 else 0.
+            if 0<tj<.42:hop=.11*np.sin(tj/.42*np.pi)
+            st=-.03*np.sin((tj+.10)/.10*np.pi) if -.1<tj<0 else .025*np.sin(tj/.42*np.pi) if 0<=tj<.42 else -.04*np.sin((tj-.42)/.18*np.pi) if .42<=tj<.6 else 0.
             r,q=H.stand(t+.4,look=deg(15),nod=-.02,tilt=.05*np.sin(t*2.2)+.06*joy,wag=1+1.6*joy,perk=joy)
             if joy>0:
                 for S_,m in(('L',1),('R',-1)):H.add(r,'arm'+S_,0,-.35*joy,m*.75*joy);H.add(r,'hand'+S_,0,-.5*joy,m*.35*joy)
@@ -107,8 +107,10 @@ class Sea(Shot):
     amp=2.5
     def setup(s):pass
     def draw(s,k):
-        S=s.S;u=s.u(k);t=k/30+3.;x,z,y,az,pt=curve([(0,27.2,-183.2,.60,.99,deg(7.5)),(.3,29.3,-183.0,.26,1.03,deg(7.2)),(.65,33.0,-182.8,.12,1.09,deg(6.4)),(1,36.6,-182.8,.36,1.17,deg(5.6))],u);h=float(S.swell(np.array([x]),np.array([z]),t,s.amp)[0][0]);y+=.45*h;d=dirs(az,pt);S.begin((x,y,z),np.array((x,y,z))+d,50,t,roll=.022*np.sin(t*1.15))
-        S.clear();S.sky(t);S.land();S.sea(t,(S.eye+S.fwd*17)[[0,2]],s.amp,step=.6);S.decals();S.meadow(t,far=30);s.st=(320,5,90,1.15);s.gullset(t,[(46,-190,8,6.6,.07,3.3,1.25),(52,-186,9,8.6,-.06,1.0,1.4),(40,-186,7,5.4,.065,5.4,1.1),(58,-196,10,10.0,.05,2.2,1.6)]);S.soften(28,120);S.sparkle(t,*s.st);S.glow()
+        S=s.S;u=s.u(k);t=k/30+3.;x,z,y,az,pt=curve([(0,27.2,-183.2,1.5,.99,deg(-3.)),(.3,29.3,-183.0,1.2,1.03,deg(-3.)),(.65,33.0,-182.8,1.0,1.09,deg(-3.)),(1,36.6,-182.8,1.1,1.17,deg(-3.))],u);h=float(S.swell(np.array([x]),np.array([z]),t,s.amp)[0][0]);y+=.45*h;d=dirs(az,pt);S.begin((x,y,z),np.array((x,y,z))+d,50,t,roll=.022*np.sin(t*1.15))
+        S.clear();S.sky(t);S.land();S.sea(t,(S.eye+S.fwd*17)[[0,2]],s.amp,step=.6);S.decals();net=ease(.10,.22,u)*(1-ease(.60,.74,u))
+        if net>.01:S.net(net)
+        S.meadow(t,far=30);s.st=(320,5,90,1.15);s.gullset(t,[(46,-190,8,6.6,.07,3.3,1.25),(52,-186,9,8.6,-.06,1.0,1.4),(40,-186,7,5.4,.065,5.4,1.1),(58,-196,10,10.0,.05,2.2,1.6)]);S.soften(28,120);S.sparkle(t,*s.st);S.glow()
 class Trail(Shot):
     """he runs through the meadow; flowers come up where he has stepped"""
     z0=-190.
@@ -126,11 +128,11 @@ class Trail(Shot):
         s.F=np.array(s.F);s.G=np.array(s.G)
     def at(s,sec):x=s.x0+s.v*sec;return np.array([x,0.,s.z0+.5*np.sin((x-3)*.16)])
     def draw(s,k):
-        S=s.S;u=s.u(k);t=k/30;p=s.at(t);ah,sd,h,ly,lx,fv=curve([(0,3.0,-.55,.46,.90,-.1,38),(.33,2.75,-.95,.50,.88,-.1,38),(.45,1.55,-2.25,.95,.74,.0,40),(.57,-1.6,-2.7,1.65,.62,.3,42),(.70,-4.4,-2.2,2.15,.80,.9,45),(1,-5.6,-2.2,2.45,1.10,1.3,47)],u);eye=p+[ah,h,-sd*1.];S.begin(eye,p+[lx,ly,0],fv,t);M=s.M[k];P=S.pd.bend(M,(s.sc.C[k],s.sc.F[k]));bk=ease(.45,.62,u);L=norm(LIGHT*1.0-S.fwd*lerp(.45,.55,bk)+S.right*lerp(.2,.35,bk)+[0,.25,0])
+        S=s.S;u=s.u(k);t=k/30;p=s.at(t);ah,sd,h,ly,lx,fv=curve([(0,3.0,-.55,.46,.90,-.1,38),(.33,2.75,-.95,.50,.88,-.1,38),(.45,1.55,-2.25,.95,.74,.0,40),(.57,-1.6,-2.7,1.65,.62,.3,42),(.70,-4.4,-2.2,2.15,.80,.9,45),(1,-5.6,-2.2,2.45,1.10,1.3,47)],1-u);eye=p+[ah,h,-sd*1.];S.begin(eye,p+[lx,ly,0],fv,t);M=s.M[k];P=S.pd.bend(M,(s.sc.C[k],s.sc.F[k]));bk=1-ease(.38,.55,u);L=norm(LIGHT*1.0-S.fwd*lerp(.45,.55,bk)+S.right*lerp(.2,.35,bk)+[0,.25,0])
         S.hero_shadow_make(P[0],LIGHT,p);B=[(p[0]-.1,p[2],1.,1.5),(p[0]-1.0,p[2],.7,1.3),(p[0]-2.,p[2],.4,1.1)];a=s.at(t-2);b=s.at(t+1.2)
         F=s.F;g=(t-F[:,0])/.42;m=g>0;Fx=np.stack([F[m,1],np.zeros(m.sum()),F[m,2],F[m,3]*pop(g[m]),F[m,4],F[m,5]],1);G=s.G;g=(t-G[:,0])/.42;m=g>0;Gx=np.stack([G[m,1],np.zeros(m.sum()),G[m,2],G[m,3]*pop(g[m]),G[m,4]],1)
         s.common(t,(S.eye+S.fwd*24)[[0,2]],avoid=[(a[0]-6,s.z0,b[0]+9,s.z0,1.05)]+([(eye[0]-.6,eye[2],eye[0]+.6,eye[2],1.5)]),bend=B,far=32,fextra=Fx,extra=Gx,most=1300);S.hero_shadow_lay(.035);s.gullset(t,[(30,-187,9,6.5,.06,.8,1.3),(37,-196,10,9.0,-.05,2.6,1.4)]);S.soften(20,85);S.sparkle(t,*s.st)
-        S.hero(P,M[4],L,eyes=blink(t,[.17*s.secs]),brows='up',mouth='open')
+        S.hero(P,M[4],L,eyes='open' if u<.62 else 'left' if u<.69 else 'half' if u<.70 else 'shut' if u<.72 else 'right' if u<.79 else 'wide' if u<.85 else 'happy' if u<.93 else 'open',brows='up',mouth='open')
         L_=[]
         for sec,x,z in s.steps:
             q=(t-sec)/.45

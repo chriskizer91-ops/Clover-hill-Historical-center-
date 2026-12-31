@@ -75,7 +75,7 @@ def fill(mem):
     lf=Image.new('RGBA',(128,128),(0,0,0,0)); d=ImageDraw.Draw(lf); d.polygon([(10,64),(40,28),(90,30),(120,64),(88,96),(40,98)],fill=(222,150,40,255)); d.line([(6,64),(122,64)],fill=(150,80,20,255),width=10); mem.put('leaf',np.asarray(lf.resize((16,16),Image.BOX)),4,(3,0),96,192)
     # ---- page 4: Pip (8 bits, 256 colours), and the flat drawing of 1993 as a card
     P=pip.paint_all(); mem.put('pip',P,8,(4,0),0,0)
-    im=Image.open(pip.ART+'player_front_idle.png').convert('RGBA').crop((152,70,376,444)); a=small(im,60,100,sharp=60); o=np.zeros((100,64,4),np.uint8); o[:,2:62]=a; mem.put('card93',o,8,(4,0),0,128)
+    g=Image.open(H+'/../y1993/sheet.png'); i=np.asarray(g); a=np.asarray(g.convert('RGB')); m=i!=i[0,0]; x1=8+int(np.argmin(m[:,8:].any(0))); r=np.where(m[:,:x1].any(1))[0]; c=np.where(m[:,:x1].any(0))[0]; a,m=[q[r[0]:r[-1]+1,c[0]:c[-1]+1] for q in(a,m)]; o=np.zeros((60,44,4),np.uint8); o[:len(a),1:1+a.shape[1]]=np.dstack([a,m*255]); mem.put('card93',o,8,(4,0),0,128)   # the front drawing of the 1993 engine, dot for dot
     mem.put('bug',bug.paint(),8,(5,0),0,0)
     # ---- page 6: the sky's pictures
     m=load('far_mountains'); a=np.asarray(m); ys=np.where(a[...,3].max(1)>128)[0]; m=m.crop((0,ys[0]-4,m.width,min(m.height,ys[0]-4+256))); a=small(m,256,64,sharp=60,con=1.05); 

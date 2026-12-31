@@ -50,7 +50,16 @@ def palette():
     P=np.concatenate([P,rgb(ev)]); names.append(('dusk',len(ev))); assert len(P)==256,len(P)
     return np.round(np.clip(P,0,1)*255).astype(np.uint8),names
 class Pal:
-    def __init__(s): s.rgb,s.names=palette(); s.lab=lab(s.rgb/255.); s.at={}; i=0; 
+    def __init__(s): s.rgb,s.names=palette(); s.snap(); s.lab=lab(s.rgb/255.); s.at={}; i=0; 
+    def snap(s):
+        """a VGA card keeps six bits for each of red, green and blue: every value is a multiple of four. All 256 stay different"""
+        q=(s.rgb.astype(int)//4)*4; seen=set()
+        for i in range(256):
+            for d in ((0,0,0),(0,0,4),(0,0,-4),(4,0,0),(0,4,0),(-4,0,0),(0,-4,0),(4,0,4),(-4,0,-4)):
+                c=tuple(np.clip(q[i]+d,0,252))
+                if c not in seen: break
+            assert c not in seen; seen.add(c); q[i]=c
+        s.rgb=q.astype(np.uint8)
     def nearest(s,c,among=None):
         l=lab(c).reshape(-1,3); ix=np.arange(256) if among is None else np.asarray(among); q=s.lab[ix]; w=np.array([1.,1.6,1.6]); out=np.empty(len(l),np.uint8)
         for i in range(0,len(l),8192): d=(((l[i:i+8192,None]-q[None])*w)**2).sum(-1); out[i:i+8192]=ix[d.argmin(1)]
