@@ -86,7 +86,7 @@ def pip_pose(run,air,ph,w,twitch=0.):
     E['hips']=(0,r*s*.12,0); E['spine']=(r*.1+i*br*.015-a*.05,-r*s*.08,0); E['chest']=(r*.12+i*br*.02-a*.1,-r*s*.1,0); E['head']=(-r*.14+i*S('nod')*.04-a*.1,r*s*.12+i*S('look')*.12,i*S('tilt')*.05)
     E['earL']=(-r*.35-a*.25+i*twitch*.3,0,i*twitch*.25-a*.1); E['earR']=(-r*.35-a*.25,0,a*.1)
     E['armL']=(r*s*.9+i*br*.03-a*.55,0,.12*i+r*.25+a*1.95); E['armR']=(-r*s*.9-i*br*.03-a*.55,0,-.12*i-r*.25-a*1.95); E['handL']=(-r*.3-a*.2,0,a*.3); E['handR']=(-r*.3-a*.2,0,-a*.3)
-    kL,kR=max(0,c)*1.25,max(0,-c)*1.25; tL,tR=max(0,-s),max(0,s);      # the knee bends while the leg swings forward (in the game: while it goes back), and the foot behind him turns up from the floor
+    kL,kR=max(0,c)*1.25,max(0,-c)*1.25; tL,tR=max(0,-s),max(0,s);      # the foot behind him turns up from the floor (the game has no tL, tR)
     E['legL']=(-r*s*.95-a,0,0); E['shinL']=(r*kL+a*1.4,0,0); E['footL']=(-r*(kL+tL)*.6-a*.4,0,0); E['legR']=(r*s*.95-a*.35,0,0); E['shinR']=(r*kR+a*.7,0,0); E['footR']=(-r*(kR+tR)*.6-a*.2,0,0)
     for k in range(5): E[f'tail{k}']=((-.08*r-.25*a)*(1 if k else .6),i*S('tail',-k*.6)*.16+r*math.sin(ph-k*.7)*.22,0)
     E['scarf']=SCARF(r,a,i,S); E['bag']=(r*math.sin(ph*2)*.18-a*.25,0,r*.08-a*.12)

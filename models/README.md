@@ -39,8 +39,7 @@ Changed on purpose, compared with the game:
 
 - The skin of `pip-modern` is sewn together where its picture is cut. In the game the fur hides small gaps there.
 - The loose end of the scarf lifts off the belly instead of sinking into it.
-- Pip's knees bend while a leg swings forward. In the game they bend while it goes back.
-- His boots stay on top of the floor.
+- His boots stay on top of the floor when he walks and runs: the foot behind him turns up a little.
 
 ## Making them again
 

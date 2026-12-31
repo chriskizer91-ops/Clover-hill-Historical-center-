@@ -69,5 +69,10 @@ if __name__=='__main__':
     from multiprocessing import Pool
     K0,K1=(round(float(x)*FPS) for x in a.part.split(',')) if a.part else (0,N); h=a.height; ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{h*16//9}x{h}','-r',str(FPS),'-i','-','-ss',str(K0/FPS),'-t',str((K1-K0)/FPS),'-i',F+'/sound.wav','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','slow' if h>=1080 else 'medium','-crf',str(a.crf),'-c:a','aac','-b:a','192k','-movflags','+faststart',a.film],stdin=subprocess.PIPE)
     with Pool(a.workers) as pool:
-        for b in pool.imap(raw,range(K0,K1),chunksize=6): ff.stdin.write(b)
+        from collections import deque
+        ahead=deque()      # painting is faster than packing: never more than 48 finished pictures wait (6 MB each)
+        for k in range(K0,K1):
+            ahead.append(pool.apply_async(raw,(k,)))
+            if len(ahead)>=48: ff.stdin.write(ahead.popleft().get())
+        while ahead: ff.stdin.write(ahead.popleft().get())
     ff.stdin.close(); assert ff.wait()==0; print('film:',a.film,round(T['seconds'],1),'s')

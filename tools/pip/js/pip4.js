@@ -77,8 +77,8 @@ reflectedLight.directDiffuse+=(1.0-clearcoatDHR)*mix(irradiance,wI,vec3(.42,.2,.
       // arms: swing when running, up in a cheer when jumping (like his jump picture), a little sway standing
       set(B.armL,r*s*.9+i*br*.03-a*.3,0,.12*i+r*.25+a*2.35);set(B.armR,-r*s*.9-i*br*.03-a*.3,0,-.12*i-r*.25-a*2.35);
       set(B.handL,-r*.3-a*.2,0,a*.3);set(B.handR,-r*.3-a*.2,0,-a*.3);
-      // legs: stride with a knee bend on the back swing; tucked in the air
-      const kL=Math.max(0,-c)*1.25,kR=Math.max(0,c)*1.25;
+      // legs: stride with a knee bend while the leg swings forward; tucked in the air
+      const kL=Math.max(0,c)*1.25,kR=Math.max(0,-c)*1.25;
       set(B.legL,-r*s*.95-a*1.0,0,0);set(B.shinL,r*kL+a*1.4,0,0);set(B.footL,-r*kL*.4-a*.4,0,0);
       set(B.legR,r*s*.95-a*.35,0,0);set(B.shinR,r*kR+a*.7,0,0);set(B.footR,-r*kR*.4-a*.2,0,0);
       // tail: a lazy sway standing, a swish running, up in the air
