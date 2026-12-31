@@ -42,7 +42,7 @@ Then open http://localhost:8000 in a browser.
 
 - **One file.** The game is a single `game/index.html` using three.js r128 from cdnjs. Images load from relative paths under `assets/`.
 - **Build scripts.** `tools/zone2/build.py` and `tools/zone3/build.py` rebuilt the game from older bases during development. Don't run them on the current game; edit `index.html` directly.
-- **Test scripts.** The scripts in `tools/` expect the working folder `/home/claude/clover/` with a `test/` copy served on port 8765, and use puppeteer-core with Chrome. `window.__clover` exposes test hooks.
+- **Test scripts.** The scripts in `tools/` (except `tools/models`, see `models/README.md`) expect the working folder `/home/claude/clover/` with a `test/` copy served on port 8765, and use puppeteer-core with Chrome. `window.__clover` exposes test hooks.
 - **Picture style lines** used for every picture:
   - Sprites: "Hand-painted storybook video game sprite, bright cheerful colors, soft clean dark outline, soft shading lit from the upper left, seen from the side at eye level, single object centered with empty space around it, whole object in frame, on a solid flat magenta #FF00FF background, no ground shadow, no text."
   - Textures: "Hand-painted storybook video game texture, bright cheerful colors, seamless tileable, seen straight from above, even soft lighting, no outlines, fills the whole square, no objects, no text."

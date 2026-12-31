@@ -5,7 +5,7 @@ python3 make_glb.py FOLDER OUT   writes OUT/*.glb
 GLB: metres, y up, everybody looks along +z and stands on y = 0."""
 import io, json, math, os, struct, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 HERE=os.path.dirname(os.path.abspath(__file__)); GAME=HERE+'/../../game/assets/sw/'
 IN,OUT=sys.argv[1],sys.argv[2]; os.makedirs(OUT,exist_ok=True)
 META=json.load(open(IN+'/parts.json')); _b=np.fromfile(IN+'/parts.bin',np.uint8); T={'float32':np.float32,'uint8':np.uint8,'uint32':np.uint32}; A={}
@@ -61,7 +61,7 @@ class Glb:
         s.j['nodes'].append(dict(name=name,**k)); i=len(s.j['nodes'])-1; (s.j['scenes'][0]['nodes'] if parent is None else s.j['nodes'][parent].setdefault('children',[])).append(i); return i
     def bones(s,names,parent,rest,under):
         ids=[]
-        for i,n in enumerate(names): p=parent[i]; ids.append(s.node(n,under if p<0 else ids[p],translation=(rest[i]-(rest[p] if p>=0 else 0)).astype(float).round(6).tolist()))
+        for i,n in enumerate(names): p=parent[i]; ids.append(s.node(n[:-1]+'_'+n[-1] if n[-1] in 'LR' else n,under if p<0 else ids[p],translation=(rest[i]-(rest[p] if p>=0 else 0)).astype(float).round(6).tolist()))
         ib=np.tile(np.eye(4,dtype=np.float32),(len(names),1,1)); ib[:,3,:3]=-rest; s.j['skins']=[dict(name=s.name+' skeleton',joints=ids,skeleton=ids[0],inverseBindMatrices=s.acc(ib.reshape(-1,16),'MAT4'))]; return ids
     def clip(s,name,times,tracks,step=False):
         """tracks: [(node, 'rotation'|'translation'|'scale', one value for each time)]"""
@@ -86,7 +86,8 @@ def pip_pose(run,air,ph,w,twitch=0.):
     E['hips']=(0,r*s*.12,0); E['spine']=(r*.1+i*br*.015-a*.05,-r*s*.08,0); E['chest']=(r*.12+i*br*.02-a*.1,-r*s*.1,0); E['head']=(-r*.14+i*S('nod')*.04-a*.1,r*s*.12+i*S('look')*.12,i*S('tilt')*.05)
     E['earL']=(-r*.35-a*.25+i*twitch*.3,0,i*twitch*.25-a*.1); E['earR']=(-r*.35-a*.25,0,a*.1)
     E['armL']=(r*s*.9+i*br*.03-a*.55,0,.12*i+r*.25+a*1.95); E['armR']=(-r*s*.9-i*br*.03-a*.55,0,-.12*i-r*.25-a*1.95); E['handL']=(-r*.3-a*.2,0,a*.3); E['handR']=(-r*.3-a*.2,0,-a*.3)
-    kL,kR=max(0,-c)*1.25,max(0,c)*1.25; E['legL']=(-r*s*.95-a,0,0); E['shinL']=(r*kL+a*1.4,0,0); E['footL']=(-r*kL*.4-a*.4,0,0); E['legR']=(r*s*.95-a*.35,0,0); E['shinR']=(r*kR+a*.7,0,0); E['footR']=(-r*kR*.4-a*.2,0,0)
+    kL,kR=max(0,c)*1.25,max(0,-c)*1.25; tL,tR=max(0,-s),max(0,s);      # the knee bends while the leg swings forward (in the game: while it goes back), and the foot behind him turns up from the floor
+    E['legL']=(-r*s*.95-a,0,0); E['shinL']=(r*kL+a*1.4,0,0); E['footL']=(-r*(kL+tL)*.6-a*.4,0,0); E['legR']=(r*s*.95-a*.35,0,0); E['shinR']=(r*kR+a*.7,0,0); E['footR']=(-r*(kR+tR)*.6-a*.2,0,0)
     for k in range(5): E[f'tail{k}']=((-.08*r-.25*a)*(1 if k else .6),i*S('tail',-k*.6)*.16+r*math.sin(ph-k*.7)*.22,0)
     E['scarf']=SCARF(r,a,i,S); E['bag']=(r*math.sin(ph*2)*.18-a*.25,0,r*.08-a*.12)
     return E,.3+r*(abs(c)*.035-.015)+i*br*.003-a*.02
@@ -94,26 +95,37 @@ def bug_pose(run,ph,w):
     E={}
     for n,sx,o in(('FL',1,0),('FR',-1,math.pi),('BL',1,math.pi),('BR',-1,0)): s,up=math.sin(ph+o),max(0,math.cos(ph+o)); E['leg'+n]=(0,-sx*s*.5*run,sx*up*.42*run); E['shin'+n]=(0,0,sx*up*.34*run)
     E['body']=(math.cos(ph*2)*.025*run,0,math.sin(ph)*.045*run); E['head']=(math.sin(w('nod'))*.05,math.sin(w('look'))*.12,0); pn=.22+.2*math.sin(w('snap'))*math.sin(w('bite')); E['pinL']=(0,pn,0); E['pinR']=(0,-pn,0); return E,(abs(math.sin(ph))*.014-.006)*run
-GAME_SCARF=lambda r,a,i,S: (r*.85+a+r*S('flap')*.12+i*S('hang')*.03,r*S('flutter')*.15,-a*.4)      # as in the game: the loose end swings back, into the belly. His fur hides that there
-SCARF=lambda r,a,i,S: (-r*(.13+S('flap')*.07)-a*.24+i*S('hang')*.015,r*S('flutter')*.05,0)              # here it lifts off the belly a little instead
+SCARF=lambda r,a,i,S: (-r*(.13+S('flap')*.07)-a*.24+i*S('hang')*.015,r*S('flutter')*.05,0)              # in the game the loose end swings back into the belly, hidden by fur; here it lifts off a little
 STRIDE=2*math.pi/2.25; SPEED=6.4      # the ground one stride covers, and how fast he runs
 def turns(T,**k): return lambda t: (lambda n: 2*math.pi*k.get(n,0)*t/T)          # whole turns only, so that a clip can go round without a seam
+whole=lambda t: round(t*24)/24      # whole pictures at 24 a second, Blender's measure: a clip saved from there still closes
 def pip_clips():
     """name -> times, poses"""
     C={}; T=9.; w=turns(T,breath=3,nod=2,look=1,tilt=1,tail=2,hang=3); t=np.linspace(0,T,136); C['Stand']=(t,[pip_pose(0,0,0,w(x),max(0,1-5*(x-3.2)) if x>=3.2 else 0) for x in t])
-    T=2*STRIDE/SPEED; w=turns(T,flap=2,flutter=1); t=np.linspace(0,T,49); C['Run']=(t,[pip_pose(1,0,4*math.pi*x/T,w(x)) for x in t])
-    v=1.9; T=2*STRIDE/v; w=turns(T,breath=1,nod=1,look=1,tilt=1,tail=1,hang=1,flap=6,flutter=3); t=np.linspace(0,T,65); C['Walk']=(t,[pip_pose(v/4.5,0,4*math.pi*x/T,w(x)) for x in t])
-    fly=2*9.3/GRAV; T=round((fly+.45)*30)/30; t=np.linspace(0,T,round(T*30)+1); w=turns(T); air=lambda x: 1-math.exp(-8*x) if x<fly else (1-math.exp(-8*fly))*math.exp(-14*(x-fly))*(T-x)/(T-fly); C['Jump']=(t,[pip_pose(0,air(x),0,w(x)) for x in t]); return C
+    T=whole(2*STRIDE/SPEED); w=turns(T,flap=2,flutter=1); t=np.linspace(0,T,49); C['Run']=(t,[pip_pose(1,0,4*math.pi*x/T,w(x)) for x in t])
+    v=1.9; T=whole(2*STRIDE/v); w=turns(T,breath=1,nod=1,look=1,tilt=1,tail=1,hang=1,flap=6,flutter=3); t=np.linspace(0,T,65); C['Walk']=(t,[pip_pose(v/4.5,0,4*math.pi*x/T,w(x)) for x in t])
+    fly=2*9.3/GRAV; T=whole(fly+.45); t=np.linspace(0,T,round(T*24)+1); w=turns(T); air=lambda x: 1-math.exp(-8*x) if x<fly else (1-math.exp(-8*fly))*math.exp(-14*(x-fly))*(T-x)/(T-fly); C['Jump']=(t,[pip_pose(0,air(x),0,w(x)) for x in t]); return C
 def bug_clips():
     C={}; T=10/2.4; k=dict(nod=1,look=1,snap=5,bite=1); w=turns(T,**k); t=np.linspace(0,T,161); C['Trot']=(t,[bug_pose(1,20*math.pi*x/T,w(x)) for x in t]); t=np.linspace(0,T,64); C['Stand']=(t,[bug_pose(0,0,w(x)) for x in t]); return C
 GRAV=24.
-def write_clips(g,ids,names,clips,rest,parent,lift,scale=1.):
+def lowest(rest,parent,names,E,lift,at,skin):
+    """how high the lowest corner of the skin is in this pose"""
+    M=[]
+    for i,n in enumerate(names):
+        a=np.eye(4); x,y,z,w=quat(E.get(n,(0,0,0))); a[:3,:3]=[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]]; a[:3,3]=rest[i]-(rest[parent[i]] if parent[i]>=0 else 0)
+        if n==lift: a[1,3]=at
+        M.append(M[parent[i]]@a if parent[i]>=0 else a)
+    M=np.array(M); d=M[:,1,3]-(M[:,1,:3]*rest).sum(1); P,J,W=skin; return (((M[J,1,:3]*P[:,None]).sum(2)+d[J])*W).sum(1).min()
+def write_clips(g,ids,names,clips,rest,parent,lift,scale=1.,skin=None):
+    """skin: corners, bones, weights. With it the hips rise where a boot would go through the floor"""
     for n,(t,P) in clips.items():
         tr=[]
         for b in names:
             if b not in P[0][0]: continue
             q=np.array([quat(p[0][b]) for p in P]); q[1:]*=np.where(np.cumprod(np.sign((q[1:]*q[:-1]).sum(1)))<0,-1,1)[:,None]; tr.append((ids[names.index(b)],'rotation',q))
-        i=names.index(lift); base=rest[i]-rest[parent[i]]; y=np.array([p[1] for p in P])*scale; v=np.tile(base,(len(t),1)); v[:,1]=y if lift=='hips' else base[1]+y; tr.append((ids[i],'translation',v)); g.clip(n,t,tr)
+        i=names.index(lift); base=rest[i]-rest[parent[i]]; y=np.array([p[1] for p in P])*scale; v=np.tile(base,(len(t),1)); v[:,1]=y if lift=='hips' else base[1]+y
+        if skin: lo=np.array([lowest(rest,parent,names,p[0],lift,h,skin) for p,h in zip(P,v[:,1])]); v[:,1]+=np.maximum(-lo,0)-max(0,lo.min())
+        tr.append((ids[i],'translation',v)); g.clip(n,t,tr)
 
 # ---- Pip
 def sewn(pos,joint,weight,tri,n,rounds=3):
@@ -124,22 +136,29 @@ def sewn(pos,joint,weight,tri,n,rounds=3):
     for _ in range(2): q=np.zeros(M); np.maximum.at(q,e[:,0],near[e[:,1]]); near=np.maximum(near,q*.6)
     for _ in range(rounds): a=np.zeros_like(w); np.add.at(a,e[:,0],w[e[:,1]]); k=(near*.5)[:,None]; w=w*(1-k)+k*a/np.maximum(deg,1)
     W=w[inv]; J=np.argsort(-W,1)[:,:4]; V=np.take_along_axis(W,J,1); return J,V/V.sum(1,keepdims=True)
+def straight(P,N,F,uv,pic):
+    """corners that look away from one of their own triangles (black marks in some programs) take the mean direction of their triangles. The bump picture was painted against the old direction, so it is made flat there"""
+    n=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]); off=(N[F]*n[:,None]).sum(2)<0; M=np.zeros_like(P,float)
+    for i in range(3): np.add.at(M,F[:,i],n)
+    bad=np.zeros(len(P),bool); bad[F[off]]=True; im=Image.open(pic).convert('RGB'); d=ImageDraw.Draw(im); w,h=im.size
+    for t in F[bad[F].any(1)]: d.polygon([(u*w,(1-v)*h) for u,v in uv[t]],fill=(128,128,255),outline=(128,128,255))
+    return np.where(bad[:,None],unit(M),N),im
 def pip_modern():
-    g=Glb('pip-modern'); top=g.node('Pip skeleton'); m=g.material('Pip',g.image(GAME+'pip4_color.jpg','Pip colour'),g.image(GAME+'pip4_normal.jpg','Pip bumps'),g.image(GAME+'pip4_orm.jpg','Pip shade, roughness, metal'),rough=1.,metal=1.)
-    rest=A['pip.rest']; J,W=sewn(A['pip.position'],A['pip.skinIndex'],A['pip.skinWeight'],A['pip.tri'],24); me=g.mesh('Pip',[g.part(m,A['pip.position'],A['pip.normal'],A['pip.uv'],A['pip.tri'],None,J,W)]); g.node('Pip body',mesh=me,skin=0); ids=g.bones(PIP,META['pip.parent'],rest,top); write_clips(g,ids,PIP,pip_clips(),rest,META['pip.parent'],'hips'); g.save()
+    g=Glb('pip-modern'); top=g.node('Pip skeleton'); N,bumps=straight(A['pip.position'],A['pip.normal'],A['pip.tri'],A['pip.uv'],GAME+'pip4_normal.jpg'); m=g.material('Pip',g.image(GAME+'pip4_color.jpg','Pip colour'),g.image(bumps,'Pip bumps'),g.image(GAME+'pip4_orm.jpg','Pip shade, roughness, metal'),rough=1.,metal=1.)
+    rest=A['pip.rest']; J,W=sewn(A['pip.position'],A['pip.skinIndex'],A['pip.skinWeight'],A['pip.tri'],24); me=g.mesh('Pip',[g.part(m,A['pip.position'],N,A['pip.uv'],A['pip.tri'],None,J,W)]); g.node('Pip body',mesh=me,skin=0); ids=g.bones(PIP,META['pip.parent'],rest,top); write_clips(g,ids,PIP,pip_clips(),rest,META['pip.parent'],'hips',skin=(A['pip.position'],J,W)); g.save()
 def decal(png,cell=None):
     im=Image.open(f'{IN}/{png}.png').convert('RGBA'); im=im.crop(cell) if cell else im; a=np.asarray(im).copy(); from scipy import ndimage as nd      # colour runs on under the see-through part, so that no pale rim shows
     ix=nd.distance_transform_edt(a[...,3]<128,return_distances=False,return_indices=True); a[...,:3]=a[...,:3][tuple(ix)]; a[0,:,3]=a[-1,:,3]=0; a[:,0,3]=a[:,-1,3]=0; return Image.fromarray(a,'RGBA')
 def onto(P,U,hb,bone,out):
     """the drawn face: a second skin in front of the facets, held by the head"""
-    p=P+hb; mid=hb+np.array([0,.12 if out<.01 else 0,-.02]); p=p+unit(p-mid)*out; n=np.cross(p[1::3]-p[::3],p[2::3]-p[::3]).repeat(3,0); return dict(pos=p,nrm=n,uv=U,joint=np.tile([bone,0,0,0],(len(p),1)),weight=np.tile([1.,0,0,0],(len(p),1)))
+    p=P+hb; mid=hb+np.array([0,.12 if out<.01 else 0,-.02]); p=p+unit(p-mid)*out; n=np.cross(p[1::3]-p[::3],p[2::3]-p[::3]).repeat(3,0); i=np.unique(np.round(P*20000).astype(int),axis=0,return_inverse=True)[1].ravel(); m=np.zeros((i.max()+1,3)); np.add.at(m,i,n); n=unit(m[i]); return dict(pos=p,nrm=n,uv=U,joint=np.tile([bone,0,0,0],(len(p),1)),weight=np.tile([1.,0,0,0],(len(p),1)))
 def pip_facets():
     g=Glb('pip-facets'); top=g.node('Pip skeleton'); q=META['pipfacet.groups']; names=['Fur','Scarf','Leather','Gold','Sole']; tx=[g.image(Image.open(f'{IN}/{k}.png').convert('RGB'),k[2:]+' grain') for k in('g_fur','g_scarf','g_boot')]+[None,None]; ps=[]
     for m in range(5):
         r=np.concatenate([np.arange(a*3,(a+n)*3) for a,n,mm in q if mm==m]); mt=g.material(names[m],tx[m],rough=.85 if m!=3 else .35,metal=0. if m!=3 else .6); ps.append(g.part(mt,A['pipfacet.position'][r],A['pipfacet.normal'][r],A['pipfacet.uv'][r],None,A['pipfacet.color'][r],A['pipfacet.skinIndex'][r],A['pipfacet.skinWeight'][r]))
     rest=A['pip.rest']; hb=rest[4]
     for n,png,cell,geo in(('Eyes','pip_eyes',(0,0,128,128),'pipeyes'),('Mouth','pip_mouth',None,'pipmouth')): mt=g.material(n,g.image(decal(png,cell),n,33071),rough=.7,alphaMode='MASK',alphaCutoff=.5); ps.append(g.part(mt,**onto(A[geo+'.position'],A[geo+'.uv'],hb,4,.004 if n=='Eyes' else .0035)))
-    me=g.mesh('Pip',ps); g.node('Pip body',mesh=me,skin=0); ids=g.bones(PIP,META['pip.parent'],rest,top); write_clips(g,ids,PIP,pip_clips(),rest,META['pip.parent'],'hips'); g.save()
+    me=g.mesh('Pip',ps); g.node('Pip body',mesh=me,skin=0); ids=g.bones(PIP,META['pip.parent'],rest,top); write_clips(g,ids,PIP,pip_clips(),rest,META['pip.parent'],'hips',skin=[A['pipfacet.'+k] for k in('position','skinIndex','skinWeight')]); g.save()
 def flip(g,ids,clips):
     """a flip book: every pose is a model of its own, and only one of them has a size. clips: name -> (seconds a pose, [pose…])"""
     for n,(d,L) in clips.items(): t=np.arange(len(L)+1)*d; L=L+L[:1]; g.clip(n,t,[(i,'scale',[[1,1,1] if k==p else [0,0,0] for p in L]) for k,i in ids.items()],step=True)
@@ -156,7 +175,7 @@ def bug_modern():
 def bug_facets():
     g=Glb('thornbug-facets'); top=g.node('Thornbug skeleton'); k=META['bug_scale']; ps=[]
     for (a,n,_),nm,r in zip(META['bugfacet.groups'],('Body','Shell'),(.85,.45)): q=np.arange(a*3,(a+n)*3); ps.append(g.part(g.material(nm,rough=r),A['bugfacet.position'][q]*k,A['bugfacet.normal'][q],None,None,A['bugfacet.color'][q],A['bugfacet.skinIndex'][q],A['bugfacet.skinWeight'][q]))
-    t=A['bugeyes.tri'].ravel(); rest=A['bug.rest']*k; mt=g.material('Eyes',g.image(decal('bug_eyes',(0,0,256,128)),'Eyes',33071),rough=.7,alphaMode='MASK',alphaCutoff=.5); ps.append(g.part(mt,**onto(A['bugeyes.position'][t]*k,A['bugeyes.uv'][t],rest[2],2,.0035)))
+    t=A['bugeyes.tri'].ravel(); rest=A['bug.rest']*k; mt=g.material('Eyes',g.image(decal('bug_eyes',(0,0,256,128)),'Eyes',33071),rough=.7,alphaMode='MASK',alphaCutoff=.5); ps.append(g.part(mt,**onto(A['bugeyes.position'][t]*k,A['bugeyes.uv'][t],rest[2],2,.0055)))
     g.node('Thornbug body',mesh=g.mesh('Thornbug',ps),skin=0); ids=g.bones(BUG,META['bug.parent'],rest,top); write_clips(g,ids,BUG,bug_clips(),rest,META['bug.parent'],'body',k); g.save()
 def bug_blocks():
     from scipy import ndimage as nd
@@ -171,14 +190,14 @@ def bug_blocks():
         # corners were made list by list: put the three of a triangle next to each other
         o=np.concatenate([np.stack([np.arange(len(P[i]))+sum(len(x) for x in P[:i]) for i in range(j,j+3)],1).ravel() for j in range(0,len(P),3)]); P,N,C=[np.concatenate(x)[o] for x in(P,N,C)]
         ids[p]=g.node(n,top,mesh=g.mesh(n,[g.part(m,P*META['bug_scale'],N,col=s2l(C))]),**({} if p=='walkA' else dict(scale=[0,0,0])))
-    flip(g,ids,dict(Walk=(.2,['walkA','walkB']))); g.save()
+    flip(g,ids,dict(Walk=(5/24,['walkA','walkB']))); g.save()
 
 # ---- the windmill and the rocks
 def windmill():
     g=Glb('windmill'); top=g.node('Windmill'); t=[g.image(GAME+f'z4_mill_{k}.jpg','Windmill '+n) for k,n in(('c','colour'),('n','bumps'),('o','shade, roughness, metal'))]; m=g.material('Windmill',*t,rough=1.,metal=1.); m2=g.material('Canvas',*t,rough=1.,metal=1.,doubleSided=True); sails=g.node('Sails',top,translation=META['mill'][3]['hub'])
     for i,(q,n) in enumerate(zip(META['mill'],('Tower','Roof','Wood','Arms','Canvas'))):
         M=np.array(q['m']).reshape(4,4).T; P=A[f'mill{i}.position']@M[:3,:3].T+M[:3,3]; N=A[f'mill{i}.normal']@M[:3,:3].T; g.node(n,sails if q['sails'] else top,mesh=g.mesh(n,[g.part(m2 if q['two'] else m,P,N,A[f'mill{i}.uv'],A.get(f'mill{i}.tri'))]))
-    T=2*math.pi/.8; g.clip('Turn',np.linspace(0,T,9),[(sails,'rotation',[[0,0,math.sin(-a/2),math.cos(-a/2)] for a in np.linspace(0,2*math.pi,9)])]); g.save()
+    T=whole(2*math.pi/.8); g.clip('Turn',np.linspace(0,T,9),[(sails,'rotation',[[0,0,math.sin(-a/2),math.cos(-a/2)] for a in np.linspace(0,2*math.pi,9)])]); g.save()
 def rocks():
     d=np.asarray(Image.open(GAME+'z4_mesh.png').convert('RGBA'))[...,:3].tobytes(); n=struct.unpack('<I',d[:4])[0]; d=d[4:4+n]; assert d[:4]==b'PIPZ' and sum(d[:-4])&0xffffffff==struct.unpack('<I',d[-4:])[0]; n=struct.unpack('<I',d[5:9])[0]; man=json.loads(d[9:9+n]); blob=9+n
     pics=[Image.open(GAME+f'z4_rock_{k}.jpg').convert('RGB') for k in 'cno']; R=pics[0].width
