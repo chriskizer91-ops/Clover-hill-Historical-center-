@@ -46,7 +46,7 @@ WAIT=((0,0),(.18,.08),(.355,.28),(.43,.35),(.50,.45),(.76,.59),(.84,.69),(1,1))
 def puppet(s,u,t,secs):
     u=warp(u,WAIT); secs=6.6                                                    # secs: what the run at the end is reckoned with, 6.4 units a second
     P=np.array([0,0,-64.6]); cam=path(u,[(0,(2.30,1.00,2.30)),(.32,(1.45,.95,2.85)),(.52,(1.05,1.10,3.35)),(.74,(.95,1.15,3.2)),(.86,(1.05,1.40,3.1)),(1,(1.35,2.75,3.0))]); at=path(u,[(0,(0,.72,0)),(.32,(0,.74,0)),(.50,(0,.92,0)),(.70,(0,.80,0)),(.80,(0,.76,0)),(.88,(-.05,.70,-.6)),(1,(-.1,.10,-4.4))])
-    s.begin(P+cam,P+at,fov(38)); 
+    s.begin(P+cam,P+at,fov(38)); s.blink(False); 
     ring=seg(u,.08,.28); y=-.05+1.50*(ring*.85+.15*E3(ring)); run=seg(u,.83,1.0); ap=E3(seg(u,.35,.45))*(1-E3(seg(u,.59,.69))); tt=t+3.
     # the turning: a little while he is apart, right round when he leaves
     rc=math.atan2(cam[0],cam[2]); yaw=.34*math.sin(seg(u,.37,.69)*2*math.pi)+rc*(1-E3(seg(u,.28,.42))); off=E3(seg(u,.79,.855)); yaw+=off*math.pi*1.0
@@ -90,7 +90,7 @@ def painter(s,u,t,secs):
     f=s.end(limit=n); s.st['tris']=N; return f
 # ------------------------------------------------------------------ swim: planks that bend, corners that jump
 def swim(s,u,t,secs):
-    """0 the empty bridge, planks swimming; .10 to .60 Pip runs across; .60 to .74 he stops at the far end and turns to us"""
+    """0 the empty bridge, planks swimming; .09 to .62 Pip runs across; .63 to .72 he stops at the far end and turns to us"""
     x=-1.12+2.25*(.35*u+.65*E3(u)); eye=np.array([x,-3.62+.10*math.sin(u*3.14),-106.1-6.9*E3(seg(u,.12,1.))]); at=np.array([.05,-4.62+.42*E3(seg(u,.12,.8)),-112.3-6.*E3(seg(u,.15,1.))]); s.begin(eye,at,fov(52)); valley(s,t+4,drift=6)
     a,b=.09,.62; L=15.8; k=seg(u,a,b); d=L*(k if k<.86 else .86+.14*math.sin((k-.86)/.14*math.pi/2)*(1.)); z=-102.8-d; stop=E3(seg(u,b-.035,b+.02)); px=.62*(1-E3(seg(d,2.,8.)))+.10; pos=np.array([px,F_+.30 if z<-105.2 else s.surface(px,z)+.02,z])
     if u>=a:

@@ -60,10 +60,10 @@ mk=lambda i,k,d:MARK.get(i,{}).get(k,d)
 ring('puppet','gate_1_picture_to_voxels.mp3',mk('puppet','ring',.08),.55); r0=mk('puppet','run',.83); steps('z2_step_grass',every(W('puppet',r0)+.15,A('puppet')+L('puppet')-.05,.218),.30)
 ticks(A('painter')+.4,W('painter',m['painter']),lambda u:7+22*u,.045); put(loop('spot_waterfall_ps1.mp3',L('painter')*(1-m['painter'])+.6),W('painter',m['painter'])-.1,.30,.8,.5)
 v=15.8/((.62-.09)*L('swim')); steps('z2_step_wood',every(W('swim',.105),W('swim',.60),1.396/v),.38); put(loop('spot_waterfall_ps1.mp3',L('swim')+.4),A('swim')-.2,.22,.3,.3)
-steps('z2_step_stone',every(W('torch',.05),W('torch',.80),.36),.26); put(loop('spot_torch.mp3',L('torch')+.4)*np.linspace(.35,1,int((L('torch')+.4)*SR))[:,None],A('torch')-.1,.42,.2,.5)
+steps('z2_step_stone',every(W('torch',.05),W('torch',.80),.36),.26); put(loop('spot_torch.mp3',L('torch')+.4)*np.linspace(.35,1,int((L('torch')+.4)*SR))[:,None],A('torch')-.1,.27,.2,.5)
 ring('drawn','gate_2_voxels_to_triangles.mp3',mk('drawn','ring',.07),.55); put(load('z3_jump.mp3'),W('drawn',.395),.22); put(load('z3_land.mp3'),W('drawn',.395)+.42,.25)
-v=.2685; steps('z3_step_sand',every(A('trail')+.1,A('trail')+L('trail')-.05,v),.30)
-ring('follow','gate_3_triangles_to_real.mp3',.04,.55)
+v=.3103; steps('z3_step_sand',every(A('trail')+.1,A('trail')+L('trail')-.05,v),.30)
+ring('follow','gate_3_triangles_to_real.mp3',.04,.40)
 # the grain is a hiss, and it goes when the grain goes
 n=int((W('noise',m['noise'][1])-A('noise')+.3)*SR); h=rng.normal(size=(n,2)).astype(np.float32); h=h-np.roll(h,1,0)*.55; tt=np.arange(n)/SR+A('noise'); h*=np.interp(tt,[A('noise'),A('noise')+.05,W('noise',m['noise'][0]),W('noise',m['noise'][1])],[0,1,1,0])[:,None]; put(h,A('noise'),.008)
 put(loop('spot_thornbug.mp3',L('blades')),A('blades'),.14,.5,.5); put(loop('spot_windmill.mp3',L('tower')+.6),A('tower')-.3,.55,.4,.5); put(loop('spot_windmill.mp3',L('close')*.7),W('close',.3),.26,2.5,1.5); steps('z4_step_grass',every(A('dawn')+1.2,A('dawn')+L('dawn')*.5,.62),.10)
@@ -80,7 +80,7 @@ voice=np.zeros((N,2),np.float32)
 for l in T['lines']:
     x=np.frombuffer(ff(['-i',V2+'/voice/'+l['id']+'.wav','-f','f32le','-ac','2','-ar',str(SR),'-']),np.float32).reshape(-1,2); i=int(l['at']*SR); n=min(len(x),N-i); voice[i:i+n]+=x[:n]
 n=int(.02*SR); e=np.abs(voice).max(1); e=np.array([e[i:i+n].max() for i in range(0,N,n)]); on=(e>.02).astype(np.float32); k=int(.35/.02); on=np.array([on[max(0,i-k//3):i+k].max() for i in range(len(on))]); g=np.empty_like(on); q=0
-for i,o in enumerate(on): q+=(o-q)*(.18 if o>q else .03); g[i]=1-.66*q
+for i,o in enumerate(on): q+=(o-q)*(.18 if o>q else .03); g[i]=1.35*(1-.62*q)
 out*=np.interp(np.arange(N),np.arange(len(g))*n,g)[:,None].astype(np.float32); db=lambda x:20*np.log10(np.sqrt((x**2).mean())+1e-9)
 print('voice above the world (dB):',' '.join(f"{l['id'][3:]}:{db(voice[i0:i1])-db(out[i0:i1]):.0f}" for l in T['lines'] for i0,i1 in [(int(l['at']*SR),int((l['at']+l['seconds'])*SR))]))
 out+=voice; k=int(.8*SR); out[:k]*=np.linspace(0,1,k)[:,None]; k=int(2.6*SR); out[-k:]*=np.linspace(1,0,k)[:,None]

@@ -5,7 +5,7 @@ import argparse,json,os,subprocess,sys
 import numpy as np
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__)); V2=os.path.join(HERE,'..'); F=V2+'/out/film'
-p=argparse.ArgumentParser(); p.add_argument('film',nargs='?'); p.add_argument('--height',type=int,default=1080); p.add_argument('--crf',type=int,default=17); p.add_argument('--workers',type=int,default=4); p.add_argument('--frames'); p.add_argument('--out'); p.add_argument('--missing',action='store_true',help='grey where a picture is not drawn yet'); p.add_argument('--pre',help='a folder with small quick pictures to stand in for those'); a=p.parse_args()
+p=argparse.ArgumentParser(); p.add_argument('film',nargs='?'); p.add_argument('--height',type=int,default=1080); p.add_argument('--crf',type=int,default=17); p.add_argument('--workers',type=int,default=4); p.add_argument('--frames'); p.add_argument('--out'); p.add_argument('--part',help='first,last: only these seconds of the film'); p.add_argument('--missing',action='store_true',help='grey where a picture is not drawn yet'); p.add_argument('--pre',help='a folder with small quick pictures to stand in for those'); a=p.parse_args()
 T=json.load(open(F+'/timeline.json')); NOTES=json.load(open(HERE+'/notes.json')); FPS=T['fps']; N=T['frames']; W,H,P=1920,1080,480
 ease=lambda x:(lambda q:q*q*(3-2*q))(min(1.,max(0.,x)))
 # ---- the states of the notebook and the cards
@@ -16,7 +16,7 @@ for q in T['shots']:
         pg=NOTES['pages'][q['age']]; L=NOTES['shots'].get(i) or [[0,'','']]; PAGE[i]=[]
         for k,(u,h,x,*r) in enumerate(L): n=f'{i}-{k}'; ST.append(dict(name=n,kind='page',year=q['age'],machine=pg['machine'],pic=os.path.join(V2,(r[0] if r else NOTES['pics'].get(i,pg['pic']))),facts=[pg['facts'][z] for z in NOTES['facts'].get(i,range(len(pg['facts'])))],head=h,text=x)); PAGE[i].append((u,n))
     else:
-        for k,(u,h,x) in enumerate(NOTES['cards'].get(i,[])): n=f'{i}-{k}'; ST.append(dict(name=n,kind='card',head=h,text=x)); L=NOTES['cards'][i]; t0=(q['at']/FPS)+u*q['secs']; t1=(q['at']/FPS)+(L[k+1][0]*q['secs']-.25 if k+1<len(L) else q['secs']-.25); CARD.append((n,t0,min(t1,t0+7.)))
+        for k,(u,h,x,*r) in enumerate(NOTES['cards'].get(i,[])): n=f'{i}-{k}'; ST.append(dict(name=n,kind='card',head=h,text=x)); L=NOTES['cards'][i]; t0=(q['at']/FPS)+u*q['secs']; t1=(q['at']/FPS)+(L[k+1][0]*q['secs']-.25 if k+1<len(L) else q['secs']-.25); t1=(q['at']/FPS)+r[0]*q['secs'] if r else t1; CARD.append((n,t0,min(t1,t0+7.)))
 say={l['id']:l for l in T['lines']}; d,c=NOTES['ends']['dawn'],NOTES['ends']['close']; first,last=T['lines'][0],T['lines'][-1]
 ST+=[dict(name='title',kind='title',head=d[0],text=d[1]),dict(name='end',kind='end',head=c[0],text=c[1],small=c[2])]; CARD+=[('title',.9,first['at']+first['seconds']*.45),('end',last['at']+last['seconds']+.7,T['seconds']-.6)]
 work=F+'/pages'; os.makedirs(work,exist_ok=True); json.dump(ST,open(work+'/states.json','w'))
@@ -67,7 +67,7 @@ if __name__=='__main__':
         for k in map(int,a.frames.split(',')): paint(k).save(f'{a.out}/{k:05d}.jpg',quality=92)
         sys.exit()
     from multiprocessing import Pool
-    h=a.height; ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{h*16//9}x{h}','-r',str(FPS),'-i','-','-i',F+'/sound.wav','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','slow' if h>=1080 else 'medium','-crf',str(a.crf),'-c:a','aac','-b:a','192k','-movflags','+faststart',a.film],stdin=subprocess.PIPE)
+    K0,K1=(round(float(x)*FPS) for x in a.part.split(',')) if a.part else (0,N); h=a.height; ff=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{h*16//9}x{h}','-r',str(FPS),'-i','-','-ss',str(K0/FPS),'-t',str((K1-K0)/FPS),'-i',F+'/sound.wav','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','slow' if h>=1080 else 'medium','-crf',str(a.crf),'-c:a','aac','-b:a','192k','-movflags','+faststart',a.film],stdin=subprocess.PIPE)
     with Pool(a.workers) as pool:
-        for b in pool.imap(raw,range(N),chunksize=6): ff.stdin.write(b)
+        for b in pool.imap(raw,range(K0,K1),chunksize=6): ff.stdin.write(b)
     ff.stdin.close(); assert ff.wait()==0; print('film:',a.film,round(T['seconds'],1),'s')

@@ -115,7 +115,7 @@ class Trail(Shot):
     """he runs through the meadow; flowers come up where he has stepped"""
     z0=-190.
     def setup(s):
-        s.v=5.2;s.x0=13.0-s.v*s.secs;s.M=[];s.yaw=np.pi/2
+        s.v=4.5;s.x0=13.0-s.v*s.secs;s.M=[];s.yaw=np.pi/2
         for k in range(-1,s.n):sec=k/30;d=s.v*sec;ph=d/2.7925;r,q=H.run(ph,sec);b=.028*np.sin(4*np.pi*ph+.4);s.M.append(H.place(r,q,s.at(sec),s.yaw+.05*np.sin(sec*1.7),b))
         s.M=s.M[1:];s.sc=H.Scarf(s.M,wind=lambda k,X:np.array([3.2+.5*np.sin(k*.31),4.6+.6*np.sin(k*.43+.5),-6.4+.6*np.sin(k*.27)]),anchor=(.200,.70,.06),length=.46,start=(-1,.3,-.6),drag=3.4,grav=5.,flutter=(.065,2.4,.95),face=(1.,.35,-.2),before=(-s.v,0,0))
         # footfalls: twice a stride, a little to the left and right of his line
@@ -128,7 +128,7 @@ class Trail(Shot):
         s.F=np.array(s.F);s.G=np.array(s.G)
     def at(s,sec):x=s.x0+s.v*sec;return np.array([x,0.,s.z0+.5*np.sin((x-3)*.16)])
     def draw(s,k):
-        S=s.S;u=s.u(k);t=k/30;p=s.at(t);ah,sd,h,ly,lx,fv=curve([(0,3.0,-.55,.46,.90,-.1,38),(.33,2.75,-.95,.50,.88,-.1,38),(.45,1.55,-2.25,.95,.74,.0,40),(.57,-1.6,-2.7,1.65,.62,.3,42),(.70,-4.4,-2.2,2.15,.80,.9,45),(1,-5.6,-2.2,2.45,1.10,1.3,47)],1-u);eye=p+[ah,h,-sd*1.];S.begin(eye,p+[lx,ly,0],fv,t);M=s.M[k];P=S.pd.bend(M,(s.sc.C[k],s.sc.F[k]));bk=1-ease(.38,.55,u);L=norm(LIGHT*1.0-S.fwd*lerp(.45,.55,bk)+S.right*lerp(.2,.35,bk)+[0,.25,0])
+        S=s.S;u=s.u(k);t=k/30;p=s.at(t);ah,sd,h,ly,lx,fv=curve([(0,3.0,-.55,.46,.90,-.1,38),(.40,2.75,-1.0,.52,.88,-.1,38),(.62,1.7,-2.35,1.05,.80,.0,41),(.82,-.5,-3.05,1.65,.78,.2,43),(1,-2.6,-3.0,2.1,.95,.5,45)],1-u);eye=p+[ah,h,-sd*1.];S.begin(eye,p+[lx,ly,0],fv,t);M=s.M[k];P=S.pd.bend(M,(s.sc.C[k],s.sc.F[k]));bk=1-ease(.38,.55,u);L=norm(LIGHT*1.0-S.fwd*lerp(.45,.55,bk)+S.right*lerp(.2,.35,bk)+[0,.25,0])
         S.hero_shadow_make(P[0],LIGHT,p);B=[(p[0]-.1,p[2],1.,1.5),(p[0]-1.0,p[2],.7,1.3),(p[0]-2.,p[2],.4,1.1)];a=s.at(t-2);b=s.at(t+1.2)
         F=s.F;g=(t-F[:,0])/.42;m=g>0;Fx=np.stack([F[m,1],np.zeros(m.sum()),F[m,2],F[m,3]*pop(g[m]),F[m,4],F[m,5]],1);G=s.G;g=(t-G[:,0])/.42;m=g>0;Gx=np.stack([G[m,1],np.zeros(m.sum()),G[m,2],G[m,3]*pop(g[m]),G[m,4]],1)
         s.common(t,(S.eye+S.fwd*24)[[0,2]],avoid=[(a[0]-6,s.z0,b[0]+9,s.z0,1.05)]+([(eye[0]-.6,eye[2],eye[0]+.6,eye[2],1.5)]),bend=B,far=32,fextra=Fx,extra=Gx,most=1300);S.hero_shadow_lay(.035);s.gullset(t,[(30,-187,9,6.5,.06,.8,1.3),(37,-196,10,9.0,-.05,2.6,1.4)]);S.soften(20,85);S.sparkle(t,*s.st)

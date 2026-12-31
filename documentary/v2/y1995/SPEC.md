@@ -103,4 +103,3 @@ Not to say: that the machine sorted anything (the game did); that a real PlaySta
 - Small things in the distance (flowers, reeds, the sails of the windmill) flicker, because there are no smaller copies of the pictures. That is how it was.
 - When a triangle near the camera is cut in two, its picture jumps a little. That is how it was, too.
 - Birds in `painter` are only a few dots large.
-- `puppet` does not set Pip's eyes itself: drawn in one run right after a picture with closed eyes (a still of `who95` at .65) or after the end of `swim`, it keeps those eyes. The film's own order never does that; for stills, draw `puppet` alone.
